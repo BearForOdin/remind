@@ -1,0 +1,52 @@
+{
+  "payBtn": {
+    "x": 1012.375,
+    "y": 491.15625,
+    "label": "Pay GHS 400 via MoMo"
+  },
+  "confirmMomo": {
+    "x": 1041.5,
+    "y": 725.65625,
+    "label": "Confirm GHS 400"
+  },
+  "agentTab": {
+    "x": 305.8828125,
+    "y": 203,
+    "label": "Agent Copilot"
+  },
+  "sendWelcome": {
+    "x": 485,
+    "y": 538.5,
+    "label": "Send Welcome Check to WhatsApp"
+  },
+  "confirmTerms": {
+    "x": 1019.875,
+    "y": 512.28125,
+    "label": "Mepene So (Confirm)"
+  },
+  "claimsTab": {
+    "x": 404.78125,
+    "y": 203,
+    "label": "Claims"
+  },
+  "runCheck1": {
+    "x": 738.3515625,
+    "y": 372.5,
+    "label": "Run Check"
+  },
+  "approveClaim": {
+    "x": 485,
+    "y": 661,
+    "label": "Approve MoMo Payout (GHS 1,200)"
+  },
+  "fraudCard": {
+    "x": 699,
+    "y": 276.25,
+    "label": "CLM-4431\nFlagged\n\nEmmanuel Quartey\n\nHospital Cash • GHS 3,600"
+  },
+  "runCheckFraud": {
+    "x": 738.3515625,
+    "y": 372.5,
+    "label": "Run Check"
+  }
+}

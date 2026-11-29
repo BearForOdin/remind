@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>PruAI 9:16 Vertical Stage</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: #FAFAFA;
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      color: #0A0A0A;
+      -webkit-font-smoothing: antialiased;
+    }
+    #stage {
+      width: 1080px;
+      height: 1920px;
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 18% 8%, rgba(237, 27, 46, 0.07), transparent 42%),
+        radial-gradient(circle at 86% 92%, rgba(23, 23, 23, 0.05), transparent 46%),
+        #FAFAFA;
+    }
+    .top-bar {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 8px;
+      background: #ED1B2E;
+      z-index: 40;
+    }
+    .scene {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .lockup {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .lockup img.pru { height: 54px; width: 54px; object-fit: contain; }
+    .lockup img.kiru { height: 28px; width: 28px; object-fit: contain; opacity: 0.85; }
+    .lockup .title { font-size: 40px; font-weight: 800; letter-spacing: -0.03em; color: #0A0A0A; }
+    .lockup .sub { font-size: 24px; font-weight: 500; color: #737373; }
+
+    /* Hook */
+    #s-hook {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 120px 76px;
+    }
+    .kicker {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #ED1B2E;
+      margin-bottom: 24px;
+    }
+    #s-hook h1 {
+      font-size: 86px;
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -0.035em;
+      margin-bottom: 34px;
+    }
+    #s-hook h1 span.red { color: #ED1B2E; }
+    #s-hook p {
+      font-size: 33px;
+      line-height: 1.45;
+      color: #525252;
+      margin-bottom: 48px;
+    }
+    .v-pills {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .v-pill {
+      padding: 20px 28px;
+      border-radius: 18px;
+      background: #FFFFFF;
+      border: 1.5px solid #E5E5E5;
+      border-left: 5px solid #ED1B2E;
+      font-size: 25px;
+      font-weight: 700;
+      color: #171717;
+      box-shadow: 0 10px 26px rgba(0,0,0,0.04);
+    }
+
+    /* Showcase scenes */
+    .v-app {
+      display: flex;
+      flex-direction: column;
+      padding: 90px 56px 90px 56px;
+    }
+    .v-tag {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #ED1B2E;
+      margin-bottom: 10px;
+    }
+    .v-title {
+      font-size: 52px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      margin-bottom: 30px;
+    }
+    .v-frame {
+      flex: 1;
+      border-radius: 28px;
+      border: 1.5px solid #E5E5E5;
+      background: #FFFFFF;
+      box-shadow: 0 32px 72px rgba(0,0,0,0.10);
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+    .v-chrome {
+      height: 48px;
+      background: #F5F5F5;
+      border-bottom: 1px solid #E5E5E5;
+      display: flex;
+      align-items: center;
+      padding: 0 20px;
+      gap: 10px;
+    }
+    .dot { width: 12px; height: 12px; border-radius: 50%; background: #D4D4D4; }
+    .dot.r { background: #ED1B2E; }
+    .v-url {
+      margin-left: 10px;
+      font-size: 15px;
+      color: #737373;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .v-viewport {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      background: #FAFAFA;
+    }
+    .shot {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+    }
+    .v-caption {
+      margin-top: 26px;
+      background: #171717;
+      color: #FFFFFF;
+      border-radius: 18px;
+      padding: 24px 28px;
+      font-size: 25px;
+      font-weight: 600;
+      line-height: 1.35;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .v-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #ED1B2E;
+      flex-shrink: 0;
+    }
+
+    /* Benefits */
+    #s-benefits {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 90px 64px;
+    }
+    #s-benefits h2 {
+      font-size: 62px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+      margin-bottom: 36px;
+    }
+    .b-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+    .b-card {
+      background: #FFFFFF;
+      border: 1.5px solid #E5E5E5;
+      border-left: 6px solid #ED1B2E;
+      border-radius: 22px;
+      padding: 30px 34px;
+      box-shadow: 0 14px 34px rgba(0,0,0,0.04);
+    }
+    .b-m { font-size: 46px; font-weight: 800; letter-spacing: -0.03em; margin-bottom: 6px; }
+    .b-m span { color: #ED1B2E; }
+    .b-t { font-size: 26px; font-weight: 700; margin-bottom: 6px; }
+    .b-d { font-size: 21px; color: #525252; line-height: 1.4; }
+
+    /* Outro */
+    #s-outro {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 100px 68px;
+    }
+    #s-outro h2 {
+      font-size: 72px;
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      line-height: 1.08;
+      margin: 40px 0 26px 0;
+    }
+    #s-outro p {
+      font-size: 30px;
+      color: #525252;
+      line-height: 1.4;
+      margin-bottom: 48px;
+    }
+    .cta-box {
+      width: 100%;
+      background: #FFFFFF;
+      border: 1.5px solid #E5E5E5;
+      border-top: 5px solid #ED1B2E;
+      border-radius: 24px;
+      padding: 34px;
+      box-shadow: 0 24px 56px rgba(0,0,0,0.07);
+    }
+    .cta-box .lbl {
+      font-size: 16px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: #737373;
+      margin-bottom: 8px;
+    }
+    .cta-box .num {
+      font-size: 40px;
+      font-weight: 800;
+      color: #0A0A0A;
+      margin-bottom: 14px;
+    }
+    .cta-box .org {
+      font-size: 22px;
+      color: #525252;
+      font-weight: 600;
+    }
+
+    .progress-track {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 7px;
+      background: #E5E5E5;
+      z-index: 50;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #ED1B2E;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <div class="top-bar"></div>
+
+    <!-- 1. HOOK -->
+    <section class="scene" id="s-hook">
+      <div class="lockup" style="margin-bottom: 44px;">
+        <img class="pru" src="../../public/pru-logo.png" alt="Prudential" />
+        <span class="title">PruAI</span>
+        <span class="sub">by Kirulabs</span>
+        <img class="kiru" src="../../public/kirulabs-logo.png" alt="Kirulabs" />
+      </div>
+      <div class="kicker">Prudential Life Insurance Ghana</div>
+      <h1>Stop Policy Lapses <span class="red">Before They Happen.</span></h1>
+      <p>WhatsApp-native AI for Policy Persistency, Agent Verification &amp; Instant Micro-Claims.</p>
+      <div class="v-pills">
+        <div class="v-pill">1-Tap MTN MoMo Recovery</div>
+        <div class="v-pill">Twi • Ghanaian Pidgin • English</div>
+        <div class="v-pill">Zero Core IT Integration</div>
+      </div>
+    </section>
+
+    <!-- 2. PERSISTENCY -->
+    <section class="scene v-app" id="s-persistency">
+      <div class="v-tag">01 • Policy Persistency</div>
+      <div class="v-title">WhatsApp Nudge → 1-Tap MoMo Receipt</div>
+      <div class="v-frame">
+        <div class="v-chrome"><div class="dot r"></div><div class="dot"></div><div class="dot"></div><div class="v-url">pruai.kirulabs.com/pruai</div></div>
+        <div class="v-viewport">
+          <img class="shot" id="p-s1" src="screens/s1_persistency_initial.png" style="object-position: 92% top;" alt="" />
+          <img class="shot" id="p-s2" src="screens/s2_momo_modal.png" style="object-position: 92% top;" alt="" />
+          <img class="shot" id="p-s3" src="screens/s3_momo_paid.png" style="object-position: 92% top;" alt="" />
+        </div>
+      </div>
+      <div class="v-caption"><span class="v-dot"></span><span id="p-txt">Polite Twi WhatsApp reminder &amp; instant MTN MoMo link</span></div>
+    </section>
+
+    <!-- 3. AGENT -->
+    <section class="scene v-app" id="s-agent">
+      <div class="v-tag">02 • Agent Copilot</div>
+      <div class="v-title">Instant Quote &amp; Twi Welcome Check</div>
+      <div class="v-frame">
+        <div class="v-chrome"><div class="dot r"></div><div class="dot"></div><div class="dot"></div><div class="v-url">pruai.kirulabs.com/pruai — Agent</div></div>
+        <div class="v-viewport">
+          <img class="shot" id="a-s4" src="screens/s4_agent_initial.png" style="object-position: 14% top;" alt="" />
+          <img class="shot" id="a-s5" src="screens/s5_agent_confirmed.png" style="object-position: 92% top;" alt="" />
+        </div>
+      </div>
+      <div class="v-caption"><span class="v-dot"></span><span id="a-txt">Customer confirms policy terms in Twi ("Mepene So")</span></div>
+    </section>
+
+    <!-- 4. CLAIMS -->
+    <section class="scene v-app" id="s-claims">
+      <div class="v-tag">03 • Micro-Claims Verifier</div>
+      <div class="v-title">Fast Payouts. Fraud Flagged Instantly.</div>
+      <div class="v-frame">
+        <div class="v-chrome"><div class="dot r"></div><div class="dot"></div><div class="dot"></div><div class="v-url">pruai.kirulabs.com/pruai — Claims</div></div>
+        <div class="v-viewport">
+          <img class="shot" id="c-s6" src="screens/s6_claims_clean.png" style="object-position: 14% top;" alt="" />
+          <img class="shot" id="c-s7" src="screens/s7_claims_paid.png" style="object-position: 92% top;" alt="" />
+          <img class="shot" id="c-s8" src="screens/s8_claims_fraud.png" style="object-position: 14% top;" alt="" />
+        </div>
+      </div>
+      <div class="v-caption"><span class="v-dot"></span><span id="c-txt">Clean claims paid via MoMo • Altered receipts escalated</span></div>
+    </section>
+
+    <!-- 5. BENEFITS -->
+    <section class="scene" id="s-benefits">
+      <div class="v-tag">Why PruAI Wins</div>
+      <h2>Proven Value in a 60-Day Pilot</h2>
+      <div class="b-stack">
+        <div class="b-card" id="b1">
+          <div class="b-m"><span>+</span>10%–22%</div>
+          <div class="b-t">Higher 13-Month Persistency</div>
+          <div class="b-d">Polite Twi, Pidgin &amp; English nudges + 1-tap MoMo settlement.</div>
+        </div>
+        <div class="b-card" id="b2">
+          <div class="b-m">GHS <span>3.6M+</span></div>
+          <div class="b-t">Annual Protected Premiums</div>
+          <div class="b-d">GHS 120K+ from a 500-policy pilot; GHS 3.6M+ at national scale.</div>
+        </div>
+        <div class="b-card" id="b3">
+          <div class="b-m"><span>0</span> Core IT</div>
+          <div class="b-t">Live in 14 Days via CSV</div>
+          <div class="b-d">Zero fund custody — MoMo goes straight to Prudential Ghana.</div>
+        </div>
+        <div class="b-card" id="b4">
+          <div class="b-m">Act <span>843</span> &amp; <span>1061</span></div>
+          <div class="b-t">Fully Compliant by Design</div>
+          <div class="b-d">Instant STOP opt-out &amp; human-in-the-loop officer escalation.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. OUTRO -->
+    <section class="scene" id="s-outro">
+      <div class="lockup">
+        <img class="pru" src="../../public/pru-logo.png" alt="Prudential" />
+        <span class="title">PruAI</span>
+        <span class="sub">by Kirulabs</span>
+        <img class="kiru" src="../../public/kirulabs-logo.png" alt="Kirulabs" />
+      </div>
+      <h2>Launch a 60-Day Pilot on 500 Policies.</h2>
+      <p>Interactive prototype ready for Prudential Life Insurance Ghana today.</p>
+      <div class="cta-box">
+        <div class="lbl">Call / WhatsApp Kirulabs</div>
+        <div class="num">0592636296 / 0547601618</div>
+        <div class="org">Dekiru Company Limited • Accra, Ghana</div>
+      </div>
+    </section>
+
+    <div class="progress-track"><div class="progress-fill" id="progress"></div></div>
+  </div>
+
+  <script>
+    const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+    const easeOut = (t) => 1 - Math.pow(1 - clamp(t), 3);
+
+    let TIMINGS = null;
+    window.__init = (timings) => { TIMINGS = timings; };
+
+    function showScene(id, t, start, end) {
+      const el = document.getElementById(id);
+      const fadeIn = easeOut((t - start) / 0.35);
+      const fadeOut = id === 's-outro' ? 1 : 1 - easeOut((t - (end - 0.30)) / 0.30);
+      const alpha = t < start || t > end ? 0 : Math.min(fadeIn, fadeOut);
+      el.style.opacity = alpha.toFixed(4);
+      el.style.transform = `translate3d(0, ${((1 - fadeIn) * 26).toFixed(2)}px, 0)`;
+      return alpha > 0;
+    }
+
+    function setShot(id, visible, scale) {
+      const el = document.getElementById(id);
+      el.style.opacity = visible ? '1' : '0';
+      el.style.transform = `scale(${scale.toFixed(4)})`;
+    }
+
+    window.__seek = (frame) => {
+      if (!TIMINGS) return;
+      const fps = TIMINGS.fps || 30;
+      const t = frame / fps;
+      document.getElementById('progress').style.width = `${clamp(t / TIMINGS.total) * 100}%`;
+
+      showScene('s-hook', t, 0, TIMINGS.hook.end);
+
+      const p = TIMINGS.persistency;
+      if (showScene('s-persistency', t, p.start, p.end)) {
+        const k = clamp((t - p.start) / p.duration);
+        const s = 1.0 + k * 0.03;
+        setShot('p-s1', k < 0.30, s);
+        setShot('p-s2', k >= 0.30 && k < 0.62, s);
+        setShot('p-s3', k >= 0.62, s);
+        document.getElementById('p-txt').textContent = k < 0.30
+          ? 'Polite Twi WhatsApp reminder sent automatically'
+          : k < 0.62
+          ? '1-Tap MTN MoMo prompt settles overdue balance directly'
+          : 'Instant Prudential receipt delivered inside WhatsApp';
+      }
+
+      const a = TIMINGS.agent;
+      if (showScene('s-agent', t, a.start, a.end)) {
+        const k = clamp((t - a.start) / a.duration);
+        const s = 1.0 + k * 0.03;
+        setShot('a-s4', k < 0.45, s);
+        setShot('a-s5', k >= 0.45, s);
+        document.getElementById('a-txt').textContent = k < 0.45
+          ? 'Instant deterministic quote for Prudential life plans'
+          : 'Twi welcome check confirmed ("Mepene So") in seconds';
+      }
+
+      const c = TIMINGS.claims;
+      if (showScene('s-claims', t, c.start, c.end)) {
+        const k = clamp((t - c.start) / c.duration);
+        const s = 1.0 + k * 0.03;
+        setShot('c-s6', k < 0.34, s);
+        setShot('c-s7', k >= 0.34 && k < 0.66, s);
+        setShot('c-s8', k >= 0.66, s);
+        document.getElementById('c-txt').textContent = k < 0.34
+          ? 'OCR checks Hospital Cash receipt & waiting period'
+          : k < 0.66
+          ? 'Approved claim paid directly to claimant MoMo wallet'
+          : 'Altered receipt flagged (Risk 87%) for Claims Officer';
+      }
+
+      const b = TIMINGS.benefits;
+      if (showScene('s-benefits', t, b.start, b.end)) {
+        const bLocal = t - b.start;
+        ['b1', 'b2', 'b3', 'b4'].forEach((id, idx) => {
+          const el = document.getElementById(id);
+          const pCard = easeOut((bLocal - idx * 0.25) / 0.45);
+          el.style.opacity = pCard.toFixed(4);
+          el.style.transform = `translate3d(0, ${((1 - pCard) * 26).toFixed(2)}px, 0)`;
+        });
+      }
+
+      showScene('s-outro', t, TIMINGS.outro.start, TIMINGS.total + 1);
+    };
+  </script>
+</body>
+</html>

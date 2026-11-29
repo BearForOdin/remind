@@ -1,0 +1,12 @@
+PruAI by Kirulabs — Built for Prudential Life Insurance Ghana
+
+Life insurance policies shouldn't lapse over a missed debit.
+
+PruAI meets policyholders directly on WhatsApp & Mobile Money in Twi, Pidgin, and English — with zero app downloads and zero core IT integration:
+• 1-Tap MTN MoMo Recovery & 30-Day Payment Pauses
+• Instant Agent Quotes & Twi/English Welcome Checks
+• Automated Micro-Claims Verification & Fraud Flagging
+• Full Ghana Data Protection Act (Act 843) & NIC Act 1061 alignment
+
+Start a 60-day controlled A/B pilot on 500 overdue policies via CSV.
+Call / WhatsApp Kirulabs: 0592636296 / 0547601618

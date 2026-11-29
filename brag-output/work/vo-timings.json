@@ -1,0 +1,47 @@
+{
+  "hook": {
+    "start": 0.5,
+    "voEnd": 7.772,
+    "end": 8.5,
+    "duration": 8.0,
+    "text": "Life insurance shouldn't lapse over a missed debit. Meet PruAI by Kirulabs, built for Prudential Life Insurance Ghana."
+  },
+  "persistency": {
+    "start": 8.5,
+    "voEnd": 17.332,
+    "end": 18.0,
+    "duration": 9.5,
+    "text": "Overdue policyholders get a polite WhatsApp nudge in Twi, Pidgin, or English, settle in one tap via MTN MoMo, and receive an instant receipt."
+  },
+  "agent": {
+    "start": 18.0,
+    "voEnd": 24.408,
+    "end": 25.0,
+    "duration": 7.0,
+    "text": "Field agents generate instant quotes and send automated Twi welcome checks so every buyer confirms terms in seconds."
+  },
+  "claims": {
+    "start": 25.0,
+    "voEnd": 33.832,
+    "end": 34.5,
+    "duration": 9.5,
+    "text": "For micro-claims, PruAI reads hospital receipts, checks waiting periods, approves clean payouts via MoMo, and flags altered documents immediately."
+  },
+  "benefits": {
+    "start": 34.5,
+    "voEnd": 43.02,
+    "end": 44.0,
+    "duration": 9.5,
+    "text": "The result: higher persistency, zero core IT integration, full Act 843 compliance, and millions in protected annual premiums."
+  },
+  "outro": {
+    "start": 44.0,
+    "voEnd": 50.312,
+    "end": 51.0,
+    "duration": 7.0,
+    "text": "Launch a sixty-day controlled pilot on five hundred policies today. PruAI by Kirulabs."
+  },
+  "total": 52.0,
+  "fps": 30,
+  "totalFrames": 1560
+}

@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>PruAI 16:9 Stage</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: #FAFAFA;
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      color: #0A0A0A;
+      -webkit-font-smoothing: antialiased;
+    }
+    #stage {
+      width: 1920px;
+      height: 1080px;
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(237, 27, 46, 0.06), transparent 44%),
+        radial-gradient(circle at 88% 92%, rgba(23, 23, 23, 0.045), transparent 46%),
+        #FAFAFA;
+    }
+    .top-bar {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 6px;
+      background: #ED1B2E;
+      z-index: 40;
+    }
+    .scene {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Brand lockup */
+    .lockup {
+      display: inline-flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .lockup img.pru { height: 54px; width: 54px; object-fit: contain; }
+    .lockup img.kiru { height: 28px; width: 28px; object-fit: contain; opacity: 0.85; }
+    .lockup .title { font-size: 40px; font-weight: 800; letter-spacing: -0.03em; color: #0A0A0A; }
+    .lockup .sub { font-size: 24px; font-weight: 500; color: #737373; }
+
+    /* Scene 1: Hook */
+    #s-hook {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 0 150px;
+    }
+    #s-hook .kicker {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #ED1B2E;
+      margin-bottom: 22px;
+    }
+    #s-hook h1 {
+      font-size: 92px;
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -0.035em;
+      max-width: 1450px;
+      color: #0A0A0A;
+      margin-bottom: 32px;
+    }
+    #s-hook h1 span.red { color: #ED1B2E; }
+    #s-hook .subtitle {
+      font-size: 32px;
+      color: #525252;
+      max-width: 1180px;
+      line-height: 1.45;
+      margin-bottom: 48px;
+    }
+    .pill-row {
+      display: flex;
+      gap: 18px;
+    }
+    .pill {
+      padding: 14px 26px;
+      border-radius: 999px;
+      border: 1.5px solid #E5E5E5;
+      background: #FFFFFF;
+      font-size: 21px;
+      font-weight: 600;
+      color: #171717;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.04);
+    }
+
+    /* App Showcase Scenes (Persistency, Agent, Claims) */
+    .app-scene {
+      display: flex;
+      flex-direction: column;
+      padding: 44px 72px 48px 72px;
+    }
+    .scene-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 26px;
+    }
+    .scene-tag {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #ED1B2E;
+      margin-bottom: 6px;
+    }
+    .scene-title {
+      font-size: 44px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: #0A0A0A;
+    }
+    .scene-badge {
+      font-size: 19px;
+      font-weight: 600;
+      color: #525252;
+      padding: 10px 20px;
+      border-radius: 999px;
+      background: #FFFFFF;
+      border: 1px solid #E5E5E5;
+    }
+    .browser-frame {
+      flex: 1;
+      border-radius: 22px;
+      border: 1.5px solid #E5E5E5;
+      background: #FFFFFF;
+      box-shadow: 0 32px 72px rgba(10, 10, 10, 0.10);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+    .browser-chrome {
+      height: 44px;
+      background: #F5F5F5;
+      border-bottom: 1px solid #E5E5E5;
+      display: flex;
+      align-items: center;
+      padding: 0 18px;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .dot { width: 11px; height: 11px; border-radius: 50%; background: #D4D4D4; }
+    .dot.r { background: #ED1B2E; opacity: 0.85; }
+    .url-bar {
+      margin-left: 16px;
+      background: #FFFFFF;
+      border: 1px solid #E5E5E5;
+      border-radius: 8px;
+      padding: 4px 16px;
+      font-size: 13px;
+      color: #737373;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .viewport {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      background: #FAFAFA;
+    }
+    .shot {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      opacity: 0;
+      transform-origin: center top;
+    }
+    .callout-chip {
+      position: absolute;
+      bottom: 26px;
+      left: 32px;
+      background: rgba(10, 10, 10, 0.90);
+      color: #FFFFFF;
+      padding: 14px 24px;
+      border-radius: 14px;
+      font-size: 20px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.22);
+      z-index: 10;
+    }
+    .callout-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #ED1B2E;
+    }
+
+    /* Scene 5: Benefits */
+    #s-benefits {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 0 120px;
+    }
+    #s-benefits h2 {
+      font-size: 62px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 42px;
+    }
+    .benefit-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 28px;
+    }
+    .b-card {
+      background: #FFFFFF;
+      border: 1.5px solid #E5E5E5;
+      border-top: 4px solid #ED1B2E;
+      border-radius: 20px;
+      padding: 36px 40px;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.04);
+    }
+    .b-metric {
+      font-size: 52px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: #0A0A0A;
+      margin-bottom: 10px;
+    }
+    .b-metric span { color: #ED1B2E; }
+    .b-title {
+      font-size: 26px;
+      font-weight: 700;
+      color: #171717;
+      margin-bottom: 8px;
+    }
+    .b-desc {
+      font-size: 20px;
+      color: #525252;
+      line-height: 1.45;
+    }
+
+    /* Scene 6: Outro */
+    #s-outro {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 0 140px;
+    }
+    #s-outro h2 {
+      font-size: 74px;
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      line-height: 1.08;
+      margin: 34px 0 22px 0;
+    }
+    #s-outro p {
+      font-size: 28px;
+      color: #525252;
+      max-width: 980px;
+      margin-bottom: 44px;
+    }
+    .cta-strip {
+      display: flex;
+      align-items: center;
+      gap: 36px;
+      padding: 24px 44px;
+      border-radius: 20px;
+      background: #FFFFFF;
+      border: 1.5px solid #E5E5E5;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.06);
+    }
+    .cta-item .lbl {
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: #737373;
+      margin-bottom: 4px;
+    }
+    .cta-item .val {
+      font-size: 28px;
+      font-weight: 800;
+      color: #0A0A0A;
+    }
+    .cta-div { width: 1.5px; height: 48px; background: #E5E5E5; }
+
+    /* Subtle footer progress bar */
+    .progress-track {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 5px;
+      background: #E5E5E5;
+      z-index: 50;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #ED1B2E;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <div class="top-bar"></div>
+
+    <!-- 1. HOOK -->
+    <section class="scene" id="s-hook">
+      <div class="lockup" style="margin-bottom: 42px;">
+        <img class="pru" src="../../public/pru-logo.png" alt="Prudential" />
+        <span class="title">PruAI</span>
+        <span class="sub">by Kirulabs</span>
+        <img class="kiru" src="../../public/kirulabs-logo.png" alt="Kirulabs" />
+      </div>
+      <div class="kicker">Built for Prudential Life Insurance Ghana</div>
+      <h1>Stop Policy Lapses <span class="red">Before They Happen.</span></h1>
+      <p class="subtitle">
+        WhatsApp-native AI for Policy Persistency, Agent Welcome Verification &amp; Instant Micro-Claims — in Twi, Pidgin &amp; English.
+      </p>
+      <div class="pill-row">
+        <div class="pill">1-Tap MTN MoMo Recovery</div>
+        <div class="pill">Twi • Pidgin • English</div>
+        <div class="pill">Zero Core IT Integration</div>
+      </div>
+    </section>
+
+    <!-- 2. PERSISTENCY -->
+    <section class="scene app-scene" id="s-persistency">
+      <div class="scene-head">
+        <div>
+          <div class="scene-tag">01 • Policy Persistency Engine</div>
+          <div class="scene-title">Twi WhatsApp Outreach → 1-Tap MoMo Settlement</div>
+        </div>
+        <div class="scene-badge">Live Prototype • 6-Week A/B Recovery</div>
+      </div>
+      <div class="browser-frame">
+        <div class="browser-chrome">
+          <div class="dot r"></div><div class="dot"></div><div class="dot"></div>
+          <div class="url-bar">pruai.kirulabs.com/pruai — Persistency Workspace</div>
+        </div>
+        <div class="viewport">
+          <img class="shot" id="p-s1" src="screens/s1_persistency_initial.png" alt="" />
+          <img class="shot" id="p-s2" src="screens/s2_momo_modal.png" alt="" />
+          <img class="shot" id="p-s3" src="screens/s3_momo_paid.png" alt="" />
+          <div class="callout-chip" id="p-chip"><span class="callout-dot"></span><span id="p-chip-text">Polite Twi WhatsApp reminder sent automatically</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. AGENT COPILOT -->
+    <section class="scene app-scene" id="s-agent">
+      <div class="scene-head">
+        <div>
+          <div class="scene-tag">02 • Agent Copilot &amp; Point-of-Sale Check</div>
+          <div class="scene-title">Instant Quotes &amp; Twi Welcome Confirmations</div>
+        </div>
+        <div class="scene-badge">Deterministic Prudential Product Rules</div>
+      </div>
+      <div class="browser-frame">
+        <div class="browser-chrome">
+          <div class="dot r"></div><div class="dot"></div><div class="dot"></div>
+          <div class="url-bar">pruai.kirulabs.com/pruai — Agent Copilot</div>
+        </div>
+        <div class="viewport">
+          <img class="shot" id="a-s4" src="screens/s4_agent_initial.png" alt="" />
+          <img class="shot" id="a-s5" src="screens/s5_agent_confirmed.png" alt="" />
+          <div class="callout-chip" id="a-chip"><span class="callout-dot"></span><span id="a-chip-text">Customer confirms waiting period &amp; cover in Twi ("Mepene So")</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. CLAIMS -->
+    <section class="scene app-scene" id="s-claims">
+      <div class="scene-head">
+        <div>
+          <div class="scene-tag">03 • Instant Micro-Claims Verification</div>
+          <div class="scene-title">Same-Day Clean Payouts. Altered Receipts Flagged.</div>
+        </div>
+        <div class="scene-badge">Hospital Cash &amp; Funeral Claims OCR</div>
+      </div>
+      <div class="browser-frame">
+        <div class="browser-chrome">
+          <div class="dot r"></div><div class="dot"></div><div class="dot"></div>
+          <div class="url-bar">pruai.kirulabs.com/pruai — Micro-Claims Verifier</div>
+        </div>
+        <div class="viewport">
+          <img class="shot" id="c-s6" src="screens/s6_claims_clean.png" alt="" />
+          <img class="shot" id="c-s7" src="screens/s7_claims_paid.png" alt="" />
+          <img class="shot" id="c-s8" src="screens/s8_claims_fraud.png" alt="" />
+          <div class="callout-chip" id="c-chip"><span class="callout-dot"></span><span id="c-chip-text">Clean claim paid via MoMo • Fraudulent receipt escalated</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. BENEFITS -->
+    <section class="scene" id="s-benefits">
+      <div class="scene-tag">Why PruAI Wins for Prudential Life Ghana</div>
+      <h2>Measurable Commercial Impact in 60 Days</h2>
+      <div class="benefit-grid">
+        <div class="b-card" id="b1">
+          <div class="b-metric"><span>+</span>10%–22%</div>
+          <div class="b-title">Higher Policy Persistency</div>
+          <div class="b-desc">Recover overdue premiums via 1-tap MTN MoMo and 30-day payment pauses in Twi, Pidgin, and English.</div>
+        </div>
+        <div class="b-card" id="b2">
+          <div class="b-metric">GHS <span>3.6M+</span></div>
+          <div class="b-title">Annual Protected APE at Scale</div>
+          <div class="b-desc">Saving just 50 policies in a 500-policy pilot protects GHS 120,000/yr; scaling across 15,000 at-risk policies protects GHS 3.6M+.</div>
+        </div>
+        <div class="b-card" id="b3">
+          <div class="b-metric"><span>0</span> Core IT</div>
+          <div class="b-title">CSV Pilot Launch in 14 Days</div>
+          <div class="b-desc">No core system integration required. Payments go straight to Prudential's official MoMo merchant account.</div>
+        </div>
+        <div class="b-card" id="b4">
+          <div class="b-metric">Act <span>843</span> &amp; <span>1061</span></div>
+          <div class="b-title">Full Ghana Regulatory Alignment</div>
+          <div class="b-desc">Instant STOP opt-out, zero fund custody, deterministic policy terms, and human-in-the-loop officer escalation.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. OUTRO -->
+    <section class="scene" id="s-outro">
+      <div class="lockup">
+        <img class="pru" src="../../public/pru-logo.png" alt="Prudential" />
+        <span class="title">PruAI</span>
+        <span class="sub">by Kirulabs</span>
+        <img class="kiru" src="../../public/kirulabs-logo.png" alt="Kirulabs" />
+      </div>
+      <h2>Start Your 60-Day Pilot<br />on 500 Overdue Policies.</h2>
+      <p>Live prototype ready for Prudential Life Insurance Ghana today.</p>
+      <div class="cta-strip">
+        <div class="cta-item">
+          <div class="lbl">Call / WhatsApp</div>
+          <div class="val">0592636296 / 0547601618</div>
+        </div>
+        <div class="cta-div"></div>
+        <div class="cta-item">
+          <div class="lbl">Built By</div>
+          <div class="val">Kirulabs • Accra, Ghana</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="progress-track"><div class="progress-fill" id="progress"></div></div>
+  </div>
+
+  <script>
+    const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+    const easeOut = (t) => 1 - Math.pow(1 - clamp(t), 3);
+
+    let TIMINGS = null;
+    window.__init = (timings) => { TIMINGS = timings; };
+
+    function showScene(id, t, start, end) {
+      const el = document.getElementById(id);
+      const fadeIn = easeOut((t - start) / 0.35);
+      const fadeOut = id === 's-outro' ? 1 : 1 - easeOut((t - (end - 0.30)) / 0.30);
+      const alpha = t < start || t > end ? 0 : Math.min(fadeIn, fadeOut);
+      el.style.opacity = alpha.toFixed(4);
+      const dy = (1 - fadeIn) * 26;
+      el.style.transform = `translate3d(0, ${dy.toFixed(2)}px, 0)`;
+      return alpha > 0;
+    }
+
+    function setShot(id, visible, scale) {
+      const el = document.getElementById(id);
+      el.style.opacity = visible ? '1' : '0';
+      el.style.transform = `scale(${scale.toFixed(4)})`;
+    }
+
+    window.__seek = (frame) => {
+      if (!TIMINGS) return;
+      const fps = TIMINGS.fps || 30;
+      const t = frame / fps;
+      document.getElementById('progress').style.width = `${clamp(t / TIMINGS.total) * 100}%`;
+
+      showScene('s-hook', t, 0, TIMINGS.hook.end);
+
+      // Persistency: 3 live sub-states
+      const p = TIMINGS.persistency;
+      if (showScene('s-persistency', t, p.start, p.end)) {
+        const pProg = clamp((t - p.start) / p.duration);
+        const s = 1.0 + pProg * 0.035;
+        setShot('p-s1', pProg < 0.30, s);
+        setShot('p-s2', pProg >= 0.30 && pProg < 0.62, s);
+        setShot('p-s3', pProg >= 0.62, s);
+        const txt = pProg < 0.30
+          ? 'Step 1: Overdue policyholder nudged in Twi on WhatsApp'
+          : pProg < 0.62
+          ? 'Step 2: 1-Tap MTN MoMo prompt — pays directly to Prudential'
+          : 'Step 3: Instant receipt delivered & Recovered APE updated live';
+        document.getElementById('p-chip-text').textContent = txt;
+      }
+
+      // Agent Copilot: 2 live sub-states
+      const a = TIMINGS.agent;
+      if (showScene('s-agent', t, a.start, a.end)) {
+        const aProg = clamp((t - a.start) / a.duration);
+        const s = 1.0 + aProg * 0.035;
+        setShot('a-s4', aProg < 0.45, s);
+        setShot('a-s5', aProg >= 0.45, s);
+        document.getElementById('a-chip-text').textContent = aProg < 0.45
+          ? 'Instant deterministic quote for Farewell, Edusave & Hospital Cash'
+          : 'Twi welcome check confirmed ("Mepene So") — zero mis-selling';
+      }
+
+      // Claims: 3 live sub-states
+      const c = TIMINGS.claims;
+      if (showScene('s-claims', t, c.start, c.end)) {
+        const cProg = clamp((t - c.start) / c.duration);
+        const s = 1.0 + cProg * 0.035;
+        setShot('c-s6', cProg < 0.34, s);
+        setShot('c-s7', cProg >= 0.34 && cProg < 0.66, s);
+        setShot('c-s8', cProg >= 0.66, s);
+        document.getElementById('c-chip-text').textContent = cProg < 0.34
+          ? 'AI OCR verifies Hospital Cash receipt & policy waiting period'
+          : cProg < 0.66
+          ? 'Clean claim approved — instant MoMo payout receipt sent'
+          : 'Altered receipt flagged (Risk 87%) & escalated to Claims Officer';
+      }
+
+      // Benefits stagger
+      const b = TIMINGS.benefits;
+      if (showScene('s-benefits', t, b.start, b.end)) {
+        const bLocal = t - b.start;
+        ['b1', 'b2', 'b3', 'b4'].forEach((id, idx) => {
+          const el = document.getElementById(id);
+          const pCard = easeOut((bLocal - idx * 0.25) / 0.45);
+          el.style.opacity = pCard.toFixed(4);
+          el.style.transform = `translate3d(0, ${((1 - pCard) * 28).toFixed(2)}px, 0)`;
+        });
+      }
+
+      showScene('s-outro', t, TIMINGS.outro.start, TIMINGS.total + 1);
+    };
+  </script>
+</body>
+</html>
