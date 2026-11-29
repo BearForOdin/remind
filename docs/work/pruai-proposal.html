@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>PruAI by Kirulabs — Executive Pilot Proposal</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 0;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      color: #171717;
+      background: #ffffff;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+      line-height: 1.5;
+      font-size: 10pt;
+    }
+    .page {
+      width: 210mm;
+      height: 297mm;
+      padding: 16mm 18mm 16mm 18mm;
+      position: relative;
+      page-break-after: always;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      background: #ffffff;
+    }
+    .page:last-child {
+      page-break-after: auto;
+    }
+    .top-rule {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3.5px;
+      background: #ED1B2E;
+    }
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #e5e5e5;
+      margin-bottom: 18px;
+    }
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .brand-lockup img.pru {
+      height: 24px;
+      width: 24px;
+      object-fit: contain;
+    }
+    .brand-lockup img.kiru {
+      height: 15px;
+      width: 15px;
+      object-fit: contain;
+      opacity: 0.85;
+    }
+    .brand-name {
+      font-size: 13pt;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #0a0a0a;
+    }
+    .brand-sub {
+      font-size: 9pt;
+      font-weight: 500;
+      color: #737373;
+      margin-left: 2px;
+    }
+    .header-meta {
+      font-size: 8.2pt;
+      color: #737373;
+      text-align: right;
+    }
+    .page-footer {
+      margin-top: auto;
+      padding-top: 9px;
+      border-top: 1px solid #e5e5e5;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 7.8pt;
+      color: #737373;
+    }
+    .section-num {
+      font-size: 8pt;
+      font-weight: 700;
+      color: #ED1B2E;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    h1 {
+      font-size: 24pt;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.14;
+      color: #0a0a0a;
+      margin-bottom: 12px;
+    }
+    h2 {
+      font-size: 15pt;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #0a0a0a;
+      margin-bottom: 10px;
+    }
+    h3 {
+      font-size: 10.5pt;
+      font-weight: 700;
+      color: #171717;
+      margin-bottom: 4px;
+    }
+    p {
+      color: #404040;
+      margin-bottom: 8px;
+      font-size: 9.6pt;
+    }
+    .lead {
+      font-size: 11pt;
+      color: #404040;
+      line-height: 1.55;
+      max-width: 96%;
+      margin-bottom: 18px;
+    }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      border-top: 1.5px solid #171717;
+      border-bottom: 1px solid #e5e5e5;
+      padding: 12px 0;
+      margin-bottom: 20px;
+    }
+    .meta-item .label {
+      font-size: 7.4pt;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #737373;
+      margin-bottom: 3px;
+    }
+    .meta-item .val {
+      font-size: 8.8pt;
+      font-weight: 600;
+      color: #171717;
+      line-height: 1.35;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin: 14px 0 18px 0;
+    }
+    .kpi-box {
+      border: 1px solid #e5e5e5;
+      border-top: 2.5px solid #ED1B2E;
+      padding: 11px 12px;
+      background: #fafafa;
+    }
+    .kpi-val {
+      font-size: 15pt;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #0a0a0a;
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi-label {
+      font-size: 7.8pt;
+      color: #525252;
+      margin-top: 3px;
+      line-height: 1.3;
+    }
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 12px;
+    }
+    .three-col {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .card {
+      border: 1px solid #e5e5e5;
+      padding: 12px 13px;
+      background: #ffffff;
+    }
+    .card-soft {
+      border: 1px solid #e5e5e5;
+      padding: 12px 14px;
+      background: #fafafa;
+    }
+    .card-accent {
+      border-left: 3px solid #ED1B2E;
+      padding: 10px 14px;
+      background: #fafafa;
+      margin-bottom: 12px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0 14px 0;
+      font-size: 8.9pt;
+    }
+    th {
+      text-align: left;
+      font-size: 7.8pt;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #525252;
+      border-bottom: 1.5px solid #171717;
+      padding: 7px 8px;
+      background: #fafafa;
+    }
+    td {
+      padding: 7.5px 8px;
+      border-bottom: 1px solid #e5e5e5;
+      color: #262626;
+      vertical-align: top;
+    }
+    td.num, th.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    .figure-frame {
+      border: 1px solid #d4d4d4;
+      background: #fafafa;
+      padding: 8px;
+      margin: 8px 0 10px 0;
+    }
+    .figure-frame img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border: 1px solid #e5e5e5;
+    }
+    .figure-caption {
+      font-size: 8pt;
+      color: #525252;
+      margin-top: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+    ul.clean {
+      margin-left: 16px;
+      margin-bottom: 10px;
+    }
+    ul.clean li {
+      color: #404040;
+      font-size: 9.2pt;
+      margin-bottom: 5px;
+    }
+    .cite {
+      font-size: 7.2pt;
+      vertical-align: super;
+      color: #ED1B2E;
+      font-weight: 600;
+    }
+    .refs {
+      font-size: 7.7pt;
+      color: #525252;
+      line-height: 1.45;
+    }
+    .refs li {
+      margin-bottom: 4px;
+      list-style: none;
+    }
+    .refs span.rnum {
+      color: #ED1B2E;
+      font-weight: 700;
+      margin-right: 4px;
+    }
+    .pricing-box {
+      border: 1px solid #d4d4d4;
+      padding: 13px 15px;
+      background: #ffffff;
+    }
+    .pricing-box.featured {
+      border: 1.5px solid #171717;
+      border-top: 3px solid #ED1B2E;
+      background: #fafafa;
+    }
+    .price-tag {
+      font-size: 16pt;
+      font-weight: 700;
+      color: #0a0a0a;
+      margin: 4px 0 6px 0;
+      letter-spacing: -0.02em;
+    }
+    .contact-strip {
+      border-top: 1.5px solid #171717;
+      border-bottom: 1px solid #e5e5e5;
+      padding: 11px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 12px 0 14px 0;
+    }
+    .small-muted {
+      font-size: 8.2pt;
+      color: #737373;
+    }
+  </style>
+</head>
+<body>
+
+<!-- PAGE 1: COVER & EXECUTIVE SUMMARY -->
+<section class="page">
+  <div class="top-rule"></div>
+  <div class="page-header">
+    <div class="brand-lockup">
+      <img class="pru" src="../../public/pru-logo.png" alt="Prudential" />
+      <span class="brand-name">PruAI</span>
+      <span class="brand-sub">by Kirulabs</span>
+      <img class="kiru" src="../../public/kirulabs-logo.png" alt="Kirulabs" />
+    </div>
+    <div class="header-meta">
+      Executive Pilot Proposal • Confidential<br />
+      Accra, Ghana
+    </div>
+  </div>
+
+  <div style="margin-top: 10px;">
+    <h1>AI Policy Persistency, Agent Verification &amp; Micro-Claims Automation</h1>
+    <p class="lead">
+      A WhatsApp-native, multilingual AI lifecycle platform engineered for Ghana's life insurance market —
+      recovering overdue policies via 1-tap Mobile Money in Twi, Pidgin, and English, verifying new sales at
+      point-of-issue, and auditing Hospital Cash and Funeral claims in minutes without core IT integration.
+    </p>
+  </div>
+
+  <div class="meta-grid">
+    <div class="meta-item">
+      <div class="label">Prepared For</div>
+      <div class="val">Prudential Life Insurance Ghana</div>
+    </div>
+    <div class="meta-item">
+      <div class="label">Prepared By</div>
+      <div class="val">Kirulabs (Dekiru Company Limited)</div>
+    </div>
+    <div class="meta-item">
+      <div class="label">Call / WhatsApp</div>
+      <div class="val">0592636296<br />0547601618</div>
+    </div>
+    <div class="meta-item">
+      <div class="label">Recommended Entry</div>
+      <div class="val">60-Day Controlled Pilot (500 Policies)</div>
+    </div>
+  </div>
+
+  <div class="section-num">Executive Summary</div>
+  <p>
+    Life insurance is the primary growth and profitability engine of Ghana's insurance sector, generating
+    <strong>57% (GHS 709M)</strong> of industry profit after tax in 2024 while retaining 95%–96% of written
+    premiums.<span class="cite">[1]</span> Yet national insurance penetration remains near 1.0% of GDP,<span class="cite">[1]</span>
+    constrained by persistent early-year policy lapses across an 85.9% informal workforce,<span class="cite">[3]</span>
+    high friction in manual follow-ups, and paper-heavy micro-claims review.
+  </p>
+  <p>
+    At the same time, Ghanaian policyholders already transact daily on two ubiquitous rails: Mobile Money
+    exceeded <strong>GHS 4.54 trillion</strong> in 2025 across <strong>26.7 million active accounts</strong>,<span class="cite">[2]</span>
+    and WhatsApp reaches <strong>93%–97%</strong> of Ghana's online adult population.<span class="cite">[4]</span>
+    <strong>PruAI</strong> meets Prudential Life Insurance Ghana's customers directly on WhatsApp and MoMo —
+    requiring zero app downloads and zero core system replacement.
+  </p>
+
+  <div class="kpi-grid">
+    <div class="kpi-box">
+      <div class="kpi-val">GHS 4.54T</div>
+      <div class="kpi-label">Ghana MoMo transaction value in 2025 (+50.8% YoY)<span class="cite">[2]</span></div>
+    </div>
+    <div class="kpi-box">
+      <div class="kpi-val">93%–97%</div>
+      <div class="kpi-label">WhatsApp reach among Ghanaian online adults<span class="cite">[4]</span></div>
+    </div>
+    <div class="kpi-box">
+      <div class="kpi-val">GHS 120K+</div>
+      <div class="kpi-label">Annual APE protected per 50 recovered pilot policies</div>
+    </div>
+    <div class="kpi-box">
+      <div class="kpi-val">0 Core IT</div>
+      <div class="kpi-label">CSV-based 60-day pilot with direct-to-Prudential MoMo</div>
+    </div>
+  </div>
+
+  <div class="card-accent">
+    <h3>Why Start with a 60-Day Persistency A/B Pilot?</h3>
+    <p style="margin-bottom: 0;">
+      Rather than a multi-quarter IT integration, Prudential exports a masked CSV of 500 policies 15–60 days past due
+      (Treatment) alongside a matched 500-policy Control Group. PruAI conducts respectful Twi, Pidgin, and English
+      WhatsApp outreach with 1-tap MoMo recovery links and flexible pause options — proving measurable incremental
+      cedis recovered before scaling to Agent Copilot and Micro-Claims.
+    </p>
+  </div>
+
+  <div class="three-col" style="margin-top: 4px;">
+    <div class="card">
+      <h3>1. Policy Persistency</h3>
+      <p style="margin-bottom: 0;">Automated multilingual nudges, 1-tap MoMo settlement, and structured 30-day payment pauses aligned with Prudential's "Never Lapse" ethos.<span class="cite">[5]</span></p>
+    </div>
+    <div class="card">
+      <h3>2. Agent Copilot</h3>
+      <p style="margin-bottom: 0;">Instant deterministic product quotes plus automated Twi/Pidgin/English WhatsApp welcome checks confirming terms before commission clawback risk.</p>
+    </div>
+    <div class="card">
+      <h3>3. Fast Micro-Claims</h3>
+      <p style="margin-bottom: 0;">WhatsApp photo OCR for Ghana Cards, discharge summaries, and funeral notices — checking waiting periods and flagging altered documents in seconds.</p>
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <span>PruAI by Kirulabs • Prepared for Prudential Life Insurance Ghana</span>
+    <span>Call / WhatsApp: 0592636296 / 0547601618 • Page 1 of 6</span>
+  </div>
+</section>
+
+<!-- PAGE 2: MARKET CONTEXT & THE THREE LEAKS -->
+<section class="page" style="padding: 14mm 18mm 14mm 18mm;">
+  <div class="top-rule"></div>
+  <div class="page-header" style="margin-bottom: 13px;">
+    <div class="brand-lockup">
+      <img class="pru" src="../../public/pru-logo.png" alt="Prudential" />
+      <span class="brand-name">PruAI</span>
+      <span class="brand-sub">by Kirulabs</span>
+    </div>
+    <div class="header-meta">Section 01 • Market Context &amp; Operational Gaps</div>
+  </div>
+
+  <div class="section-num">01 / Ghana Life Insurance Context</div>
+  <h2 style="margin-bottom: 6px;">Strong Sector Growth, Constrained by Persistency &amp; Manual Operations</h2>
+  <p style="margin-bottom: 6px;">
+    Ghana's insurance industry expanded total revenue past <strong>GHS 7.3 billion</strong> in 2024 toward
+    <strong>GHS 8.9 billion</strong> in 2025 (+19.9% real growth), with life insurers driving 57% of total
+    industry profit.<span class="cite">[1]</span> However, serving mass-market and emerging middle-class
+    households — where <strong>85.9% of employment sits in the informal sector</strong> with irregular weekly or
+    monthly cashflows<span class="cite">[3]</span> — exposes life insurers to three recurring structural leaks.
+  </p>
+
+  <table style="margin: 6px 0 10px 0; font-size: 8.6pt;">
+    <thead>
+      <tr>
+        <th style="width: 24%; padding: 6px 8px;">Operational Leak</th>
+        <th style="width: 38%; padding: 6px 8px;">Root Cause in Ghana Today</th>
+        <th style="width: 38%; padding: 6px 8px;">Financial &amp; Brand Impact</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td style="padding: 6px 8px;"><strong>1. Early Policy Lapses (Months 2–13)</strong></td>
+        <td style="padding: 6px 8px;">Failed standing orders or MoMo debits go unrecovered because call centres lack bandwidth for timely follow-up in Twi, Pidgin, or English.</td>
+        <td style="padding: 6px 8px;">Loss of recurring Annualized Premium Equivalent (APE) after acquisition costs and upfront agency commissions have already been paid.</td>
+      </tr>
+      <tr>
+        <td style="padding: 6px 8px;"><strong>2. Point-of-Sale Misunderstanding</strong></td>
+        <td style="padding: 6px 8px;">Policyholders occasionally sign up without internalising waiting periods (e.g., 6-month natural death waiting period) or benefit schedules.</td>
+        <td style="padding: 6px 8px;">Higher early cancellation rates, avoidable NIC market conduct complaints under Act 1061,<span class="cite">[6]</span> and frustrated field agents.</td>
+      </tr>
+      <tr>
+        <td style="padding: 6px 8px;"><strong>3. Slow, Paper-Heavy Micro-Claims</strong></td>
+        <td style="padding: 6px 8px;">Manual inspection of Ghana Cards, hospital receipts, and discharge letters delays genuine Hospital Cash and Funeral payouts while subtle forgery slips through.</td>
+        <td style="padding: 6px 8px;">Global insurance benchmarks show AI automates 50%+ of claims tasks, speeds turnaround up to 60%, cuts processing costs 30%–40%, and reduces fraudulent payouts ~20%.<span class="cite">[7]</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="two-col" style="margin-top: 4px; margin-bottom: 10px; gap: 12px;">
+    <div class="card-soft" style="padding: 10px 12px;">
+      <h3>Extending Prudential's "Never Lapse" Advantage</h3>
+      <p style="font-size: 8.9pt; margin-bottom: 6px;">
+        Prudential Life Insurance Ghana already leads the market in customer-centric retention through its pioneering
+        <strong>"Never Lapse"</strong> feature on Farewell/Funeral plans — ensuring that past Year 1, missed payments
+        prorate cover rather than causing total forfeiture.<span class="cite">[5]</span>
+      </p>
+      <p style="font-size: 8.9pt; margin-bottom: 0;">
+        <strong>PruAI operationalizes this philosophy proactively:</strong> reaching policyholders on Day 15–45 of an
+        arrears cycle with a warm, local-language WhatsApp check-in, an instant MoMo link, or a structured
+        30-day payment pause before cover erodes.
+      </p>
+    </div>
+    <div class="card-soft" style="padding: 10px 12px;">
+      <h3>Why WhatsApp + MoMo Wins Over Standalone Apps</h3>
+      <ul class="clean" style="margin-top: 4px; margin-bottom: 0;">
+        <li style="font-size: 8.8pt; margin-bottom: 4px;"><strong>Zero Download Friction:</strong> 26.3M Ghanaian internet users and 41.8M mobile connections already rely on WhatsApp daily.<span class="cite">[4]</span></li>
+        <li style="font-size: 8.8pt; margin-bottom: 4px;"><strong>Native Cashflow Rail:</strong> 26.7M active MoMo wallets and 491,057 active agents make 1-tap settlement immediate.<span class="cite">[2]</span></li>
+        <li style="font-size: 8.8pt; margin-bottom: 0;"><strong>Inclusive Voice &amp; Local Languages:</strong> Twi, Pidgin, and English outreach bridges literacy and language barriers highlighted by inclusive-insurance research.<span class="cite">[8]</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="section-num" style="margin-top: 6px;">Evidence Benchmarks</div>
+  <table style="margin: 5px 0 8px 0; font-size: 8.6pt;">
+    <thead>
+      <tr>
+        <th style="padding: 6px 8px;">Metric / Benchmark</th>
+        <th style="padding: 6px 8px;">Observed Figure</th>
+        <th style="padding: 6px 8px;">Implication for PruAI Deployment</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td style="padding: 6px 8px;">Ghana Life Insurance PAT Share (2024)</td>
+        <td style="padding: 6px 8px;"><strong>57% (GHS 709M)</strong><span class="cite">[1]</span></td>
+        <td style="padding: 6px 8px;">Small persistency gains translate directly into material bottom-line profit.</td>
+      </tr>
+      <tr>
+        <td style="padding: 6px 8px;">Ghana Mobile Money Growth (2024 → 2025)</td>
+        <td style="padding: 6px 8px;"><strong>GHS 3.01T → 4.54T</strong><span class="cite">[2]</span></td>
+        <td style="padding: 6px 8px;">1-tap MoMo recovery aligns with how policyholders already pay bills.</td>
+      </tr>
+      <tr>
+        <td style="padding: 6px 8px;">AI Claims Turnaround &amp; Fraud Reduction</td>
+        <td style="padding: 6px 8px;"><strong>-60% time / -20% fraud</strong><span class="cite">[7]</span></td>
+        <td style="padding: 6px 8px;">Human-in-the-loop AI verification preserves empathy while cutting leakage.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="page-footer">
+    <span>PruAI by Kirulabs • Prepared for Prudential Life Insurance Ghana</span>
+    <span>Page 2 of 6</span>
+  </div>
+</section>
+
+<!-- PAGE 3: THE PRUAI PLATFORM & LIVE MVP -->
+<section class="page">
+  <div class="top-rule"></div>
+  <div class="page-header">
+    <div class="brand-lockup">
+      <img class="pru" src="../../public/pru-logo.png" alt="Prudential" />
+      <span class="brand-name">PruAI</span>
+      <span class="brand-sub">by Kirulabs</span>
+    </div>
+    <div class="header-meta">Section 02 • Platform Architecture &amp; Live Prototype</div>
+  </div>
+
+  <div class="section-num">02 / One Unified Lifecycle Platform</div>
+  <h2>Working MVP Ready for Live Prudential Demonstration</h2>
+  <p>
+    Kirulabs has already built a functioning, end-to-end interactive prototype of <strong>PruAI</strong> combining a
+    Prudential operations command dashboard with a live two-way WhatsApp Business integration. Every action — CSV
+    import, Twi/Pidgin/English outreach, MoMo receipt confirmation, agent welcome verification, and claims OCR audit —
+    updates portfolio KPIs in real time.
+  </p>
+
+  <div class="figure-frame">
+    <img src="../../brag-output/work/screens/s3_momo_paid.png" alt="PruAI Live MVP Workspace" />
+    <div class="figure-caption">
+      <span><strong>Figure 1:</strong> Live PruAI Operations Workspace showing 6-Week A/B Recovery Curve, Policy Queue, and Twi WhatsApp + Instant MoMo Receipt.</span>
+      <span>Live Prototype Capture</span>
+    </div>
+  </div>
+
+  <div class="three-col" style="margin-top: 8px;">
+    <div class="card">
+      <h3>Module A: Persistency Engine</h3>
+      <ul class="clean" style="margin-bottom: 0;">
+        <li>Imports overdue CSV lists (15–60 days past due).</li>
+        <li>Sends polite Twi, Pidgin, or English WhatsApp nudges.</li>
+        <li>Offers <strong>1-Tap MoMo Pay</strong> or <strong>30-Day Pause</strong>.</li>
+        <li>Issues instant digital receipt &amp; logs Act 843 STOP opt-outs.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Module B: Agent Copilot</h3>
+      <ul class="clean" style="margin-bottom: 0;">
+        <li>Deterministic rule calculator for Farewell, Edusave, Hospital Cash &amp; WealthMaster.</li>
+        <li>Sends automated post-sale WhatsApp welcome check in customer's language.</li>
+        <li>Captures explicit <em>"Mepene So / Confirm Terms"</em> audit trail.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Module C: Micro-Claims Check</h3>
+      <ul class="clean" style="margin-bottom: 0;">
+        <li>Extracts Ghana Card, hospital facility, dates, and billed totals.</li>
+        <li>Validates policy waiting periods &amp; active premium status automatically.</li>
+        <li>Routes clean claims to 1-click MoMo payout; escalates altered receipts to Claims Officers.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <span>PruAI by Kirulabs • Prepared for Prudential Life Insurance Ghana</span>
+    <span>Page 3 of 6</span>
+  </div>
+</section>
+
+<!-- PAGE 4: 60-DAY PILOT PLAN & FINANCIAL IMPACT -->
+<section class="page">
+  <div class="top-rule"></div>
+  <div class="page-header">
+    <div class="brand-lockup">
+      <img class="pru" src="../../public/pru-logo.png" alt="Prudential" />
+      <span class="brand-name">PruAI</span>
+      <span class="brand-sub">by Kirulabs</span>
+    </div>
+    <div class="header-meta">Section 03 • 60-Day Pilot &amp; Financial Impact</div>
+  </div>
+
+  <div class="section-num">03 / Zero-Risk Implementation Plan</div>
+  <h2>60-Day Controlled A/B Pilot (Zero Core IT Integration)</h2>
+  <p>
+    To eliminate IT bottlenecks and prove hard ROI quickly, the pilot operates via encrypted CSV exchange and
+    Prudential's existing official Mobile Money collection link. Results are measured strictly as incremental
+    recovered premiums above a matched Control Group.
+  </p>
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 17%;">Phase</th>
+        <th style="width: 26%;">Deliverables</th>
+        <th style="width: 34%;">Prudential Input Required</th>
+        <th style="width: 23%;">Exit Gate</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Weeks 1–2</strong><br /><span class="small-muted">Setup &amp; Compliance</span></td>
+        <td>Execute NDA &amp; DPA; finalize approved Twi, Pidgin, and English scripts; configure official Prudential MoMo collection link.</td>
+        <td>Sign-off from Legal/Compliance on scripts and standard MoMo merchant reference format.</td>
+        <td>Approved script library &amp; sandbox dry-run signed off.</td>
+      </tr>
+      <tr>
+        <td><strong>Weeks 3–6</strong><br /><span class="small-muted">Live A/B Trial</span></td>
+        <td>Run PruAI WhatsApp &amp; voice outreach on <strong>500 overdue policies</strong> (15–60d late) vs. <strong>500 matched Control policies</strong> using existing workflow.</td>
+        <td>Export 1,000-row masked CSV (first name, phone, policy ref, product, overdue amount, language).</td>
+        <td>Weekly recovery &amp; opt-out reconciliation dashboard.</td>
+      </tr>
+      <tr>
+        <td><strong>Weeks 7–8</strong><br /><span class="small-muted">Audit &amp; Scale Decision</span></td>
+        <td>Reconcile MoMo receipts against policy ledger; deliver full A/B lift audit; agree Phase 2 rollout (full book + Agent Copilot + Claims).</td>
+        <td>Confirm reconciled cedis collected across Treatment vs. Control cohorts.</td>
+        <td>Executive go/no-go decision backed by reconciled GHS lift.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="section-num" style="margin-top: 10px;">Projected Commercial Impact (Illustrative Model)</div>
+  <p>
+    Conservative assumptions using an average monthly life premium of <strong>GHS 200</strong> (Annualized Premium
+    Equivalent of <strong>GHS 2,400/policy</strong>). All figures are reconciled against Prudential's actual ledger during
+    Week 7.
+  </p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Deployment Scope</th>
+        <th class="num">At-Risk Policies</th>
+        <th class="num">Incremental Lift</th>
+        <th class="num">Extra Policies Saved</th>
+        <th class="num">Protected Annual APE</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>60-Day Pilot Cohort</strong> (Treatment Group)</td>
+        <td class="num">500</td>
+        <td class="num">+10%</td>
+        <td class="num">50</td>
+        <td class="num"><strong>GHS 120,000</strong></td>
+      </tr>
+      <tr>
+        <td><strong>Regional Rollout</strong> (Quarterly Cohort)</td>
+        <td class="num">5,000</td>
+        <td class="num">+10%</td>
+        <td class="num">500</td>
+        <td class="num"><strong>GHS 1,200,000</strong></td>
+      </tr>
+      <tr>
+        <td><strong>National Annual Book</strong> (Full Scale)</td>
+        <td class="num">15,000</td>
+        <td class="num">+10%</td>
+        <td class="num">1,500</td>
+        <td class="num"><strong>GHS 3,600,000+</strong></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="card-accent" style="margin-top: 8px;">
+    <h3>Secondary Value Unlocked in Phase 2</h3>
+    <p style="margin-bottom: 0;">
+      Beyond direct premium recovery, activating <strong>Agent Copilot</strong> reduces early policy churn by confirming
+      customer comprehension in Twi/English within 60 seconds of sale, while <strong>Micro-Claims Verification</strong>
+      cuts manual review hours by up to 60% and intercepts forged or duplicate hospital receipts before payout.<span class="cite">[7]</span>
+    </p>
+  </div>
+
+  <div class="page-footer">
+    <span>PruAI by Kirulabs • Prepared for Prudential Life Insurance Ghana</span>
+    <span>Page 4 of 6</span>
+  </div>
+</section>
+
+<!-- PAGE 5: COMPLIANCE, DATA GOVERNANCE & SECURITY -->
+<section class="page">
+  <div class="top-rule"></div>
+  <div class="page-header">
+    <div class="brand-lockup">
+      <img class="pru" src="../../public/pru-logo.png" alt="Prudential" />
+      <span class="brand-name">PruAI</span>
+      <span class="brand-sub">by Kirulabs</span>
+    </div>
+    <div class="header-meta">Section 04 • Compliance, Privacy &amp; Governance</div>
+  </div>
+
+  <div class="section-num">04 / Built for Ghana's Regulatory Framework</div>
+  <h2>Strict Alignment with NIC Act 1061 &amp; Data Protection Act 843</h2>
+  <p>
+    PruAI is engineered from day one as regulated-enterprise software operating strictly as a Data Processor and
+    technology vendor under Prudential Life Insurance Ghana's authority — never as an unlicensed intermediary,
+    and never taking custody of policyholder funds.
+  </p>
+
+  <div class="two-col" style="margin-top: 8px;">
+    <div class="card">
+      <h3>1. Zero Fund Custody</h3>
+      <p style="margin-bottom: 0;">
+        Every 1-tap Mobile Money prompt routes funds directly into Prudential Life Insurance Ghana's official merchant
+        collection account. Kirulabs never holds, intermediates, or settles policyholder cash.
+      </p>
+    </div>
+    <div class="card">
+      <h3>2. Data Protection Act, 2012 (Act 843)<span class="cite">[6]</span></h3>
+      <p style="margin-bottom: 0;">
+        Data minimization by default: pilot CSVs require only masked policy references and contact numbers. Instant
+        <strong>"STOP"</strong> opt-out halts outreach immediately, and all pilot records are purged on request upon
+        pilot conclusion.
+      </p>
+    </div>
+    <div class="card">
+      <h3>3. Insurance Act, 2021 (Act 1061)<span class="cite">[6]</span></h3>
+      <p style="margin-bottom: 0;">
+        PruAI operates strictly as software under Prudential's NIC license. All product figures, waiting periods, and
+        benefit schedules are served from deterministic Prudential rule tables — zero generative AI hallucination
+        on policy terms.
+      </p>
+    </div>
+    <div class="card">
+      <h3>4. Human-in-the-Loop Controls</h3>
+      <p style="margin-bottom: 0;">
+        PruAI never auto-declines a claim or overrides an underwriter. Any flagged document, waiting-period exception,
+        complaint, or complex policyholder query escalates directly to Prudential's designated officer with a full
+        audit log.<span class="cite">[7]</span>
+      </p>
+    </div>
+  </div>
+
+  <div class="section-num" style="margin-top: 12px;">Technical &amp; Operational Safeguards</div>
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 28%;">Control Domain</th>
+        <th style="width: 72%;">PruAI Implementation Standard</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Script &amp; Tone Governance</strong></td>
+        <td>All outbound WhatsApp templates (Twi, Pidgin, English) are pre-approved by Prudential Legal, Brand, and Compliance teams prior to activation.</td>
+      </tr>
+      <tr>
+        <td><strong>Auditability &amp; Logging</strong></td>
+        <td>Every message sent, language selected, customer confirmation ("Mepene So"), opt-out event, and claims check carries an immutable timestamp and reference ID.</td>
+      </tr>
+      <tr>
+        <td><strong>Encryption &amp; Isolation</strong></td>
+        <td>TLS 1.3 in transit, AES-256 at rest, tenant-isolated storage, and role-based access for Prudential Operations and Claims Supervisors.</td>
+      </tr>
+      <tr>
+        <td><strong>AI Guardrails</strong></td>
+        <td>Policy numbers, GHS premiums, and waiting periods are computed deterministically outside the LLM; language models handle empathetic multilingual dialogue and document OCR extraction only.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="page-footer">
+    <span>PruAI by Kirulabs • Prepared for Prudential Life Insurance Ghana</span>
+    <span>Page 5 of 6</span>
+  </div>
+</section>
+
+<!-- PAGE 6: COMMERCIAL TERMS, NEXT STEPS & REFERENCES -->
+<section class="page">
+  <div class="top-rule"></div>
+  <div class="page-header">
+    <div class="brand-lockup">
+      <img class="pru" src="../../public/pru-logo.png" alt="Prudential" />
+      <span class="brand-name">PruAI</span>
+      <span class="brand-sub">by Kirulabs</span>
+    </div>
+    <div class="header-meta">Section 05 • Commercial Terms &amp; Verified Sources</div>
+  </div>
+
+  <div class="section-num">05 / Transparent Pilot Commercials</div>
+  <h2>Two Flexible Pilot Options + Anchor Partner Terms</h2>
+  <p>
+    Both options cover full 60-day deployment, Twi/Pidgin/English script localization, WhatsApp Business API
+    provisioning, live operations dashboard access, and the Week 7 A/B reconciliation audit.
+  </p>
+
+  <div class="two-col" style="margin: 8px 0 12px 0;">
+    <div class="pricing-box featured">
+      <div class="section-num" style="margin-bottom: 2px;">Option A • Performance-Aligned</div>
+      <div class="price-tag">GHS 20,000 <span style="font-size: 9.5pt; font-weight: 500; color: #525252;">+ 7% Lift Share</span></div>
+      <p style="margin-bottom: 6px;">
+        <strong>GHS 20,000</strong> one-time setup fee plus <strong>7%</strong> of verified incremental recovered
+        premiums collected <em>above</em> the Control Group baseline during the 60-day pilot.
+      </p>
+      <p class="small-muted" style="margin-bottom: 0;">Best for proving direct ROI with minimal upfront commitment.</p>
+    </div>
+    <div class="pricing-box">
+      <div class="section-num" style="margin-bottom: 2px;">Option B • Flat Credited Fee</div>
+      <div class="price-tag">GHS 45,000 <span style="font-size: 9.5pt; font-weight: 500; color: #525252;">Flat 60-Day Fee</span></div>
+      <p style="margin-bottom: 6px;">
+        Single fixed pilot fee of <strong>GHS 45,000</strong> covering the complete 60-day test — with
+        <strong>100% credited</strong> toward Prudential's Year 1 enterprise software license upon rollout.
+      </p>
+      <p class="small-muted" style="margin-bottom: 0;">Best for simplified procurement with zero variable billing.</p>
+    </div>
+  </div>
+
+  <div class="card-soft" style="margin-bottom: 12px;">
+    <h3>Anchor Partner Benefits &amp; IP Terms</h3>
+    <p style="margin-bottom: 0;">
+      As Kirulabs' inaugural life insurance partner in Ghana, Prudential Life Insurance Ghana receives a
+      <strong>25% Year-1 license discount</strong> and an optional <strong>6-month Ghana exclusivity window</strong>
+      following pilot sign-off. All underlying PruAI platform software and intellectual property remain the property of
+      Kirulabs (Dekiru Company Limited); all policyholder data remains 100% owned by Prudential Life Insurance Ghana.
+    </p>
+  </div>
+
+  <div class="contact-strip">
+    <div>
+      <div class="section-num" style="margin-bottom: 2px;">Recommended Next Step</div>
+      <div style="font-size: 10pt; font-weight: 600; color: #0a0a0a;">
+        Schedule a 15-Minute Live Prototype Walkthrough &amp; Pilot Scope Alignment
+      </div>
+    </div>
+    <div style="text-align: right;">
+      <div style="font-size: 8pt; color: #737373; text-transform: uppercase; letter-spacing: 0.05em;">Call / WhatsApp</div>
+      <div style="font-size: 10.5pt; font-weight: 700; color: #0a0a0a;">0592636296 / 0547601618</div>
+      <div class="small-muted">Kirulabs (Dekiru Company Limited), Accra</div>
+    </div>
+  </div>
+
+  <div class="section-num" style="margin-top: 4px;">Verified References &amp; Data Sources</div>
+  <ul class="refs">
+    <li><span class="rnum">[1]</span><strong>National Insurance Commission (NIC) Ghana &amp; Bank of Ghana Financial Stability Reviews (2024–2025):</strong> Insurance penetration (~1.0% of GDP; 0.63% under IFRS 17), sector revenue growth (&gt;GHS 7.3B in 2024 toward GHS 8.9B in 2025, +19.9% real growth), life insurance share of industry PAT (57% / GHS 709M of GHS 1.24B in 2024), and 95%–96% life premium retention.</li>
+    <li><span class="rnum">[2]</span><strong>Bank of Ghana Payment Systems Oversight Annual Reports (2024–2025):</strong> Mobile Money transaction value rising +50.8% from GHS 3.01T (2024) to GHS 4.54T (2025), 26.7M active mobile money accounts (+13.6% YoY), and 491,057 active agents nationwide.</li>
+    <li><span class="rnum">[3]</span><strong>Ghana Statistical Service (GSS) Labour Force Statistics:</strong> 85.9% of Ghana's employed population operates in the informal sector.</li>
+    <li><span class="rnum">[4]</span><strong>DataReportal Digital Ghana Reports (2024–2025):</strong> 26.3M internet users (74.6% penetration), 41.8M mobile connections, and 93%–97% WhatsApp adoption among online adults.</li>
+    <li><span class="rnum">[5]</span><strong>Prudential Life Insurance Ghana (prudential.com.gh):</strong> Product documentation on the pioneering "Never Lapse" feature on Farewell/Funeral plans (prorating cover past Year 1 rather than 100% forfeiture).</li>
+    <li><span class="rnum">[6]</span><strong>Republic of Ghana Statutes:</strong> Insurance Act, 2021 (Act 1061) governing NIC market conduct and inclusive insurance; Data Protection Act, 2012 (Act 843) governing personal data processing and consent.</li>
+    <li><span class="rnum">[7]</span><strong>McKinsey &amp; Company Insurance AI Benchmarks:</strong> Claims automation potential (50%+ tasks automatable), turnaround reduction (up to 60%), processing cost reduction (30%–40%), ~20% fraudulent payout reduction, and superior retention with human-in-the-loop oversight.</li>
+    <li><span class="rnum">[8]</span><strong>Microinsurance Network &amp; Cenfri Sub-Saharan Africa Diagnostics:</strong> Inclusive insurance distribution, local-language engagement, and low-barrier mobile collection best practices.</li>
+  </ul>
+
+  <div class="page-footer">
+    <span>PruAI by Kirulabs • Prepared for Prudential Life Insurance Ghana</span>
+    <span>Call / WhatsApp: 0592636296 / 0547601618 • Page 6 of 6</span>
+  </div>
+</section>
+
+</body>
+</html>

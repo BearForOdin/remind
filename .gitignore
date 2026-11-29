@@ -8,9 +8,15 @@ __v0_jsx-dev-runtime.ts
 next.user-config.*
 
 # Environment variables
+.env
 .env*.local
 
 # Common ignores
 node_modules
 .next/
 .DS_Store
+.data/
+**/chrome-profile-*/
+brag-output/work/final-audio.wav
+brag-output/work/vo/
+tsconfig.tsbuildinfo
