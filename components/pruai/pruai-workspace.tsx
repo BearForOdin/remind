@@ -108,15 +108,29 @@ export function PruAIWorkspace() {
 
   useEffect(() => {
     if (!liveIntegrations.whatsappLive) return
-    const timer = setInterval(async () => {
+    let cancelled = false
+    let timerId: ReturnType<typeof setTimeout> | null = null
+
+    const tick = async () => {
+      if (cancelled) return
       if (liveIntegrations.whatsappProvider === 'greenapi') {
         try {
           await fetch('/api/pruai/whatsapp/poll', { method: 'POST' })
         } catch {}
       }
-      await syncFromServer()
-    }, 3500)
-    return () => clearInterval(timer)
+      if (!cancelled) {
+        await syncFromServer()
+      }
+      if (!cancelled) {
+        timerId = setTimeout(tick, 2500)
+      }
+    }
+
+    timerId = setTimeout(tick, 2500)
+    return () => {
+      cancelled = true
+      if (timerId) clearTimeout(timerId)
+    }
   }, [liveIntegrations.whatsappLive, liveIntegrations.whatsappProvider])
 
   const sendRealWhatsAppIfEnabled = async (params: {
@@ -257,8 +271,14 @@ export function PruAIWorkspace() {
       }
     }
 
+    const origin =
+      typeof window !== 'undefined' ? window.location.origin : ''
+    const payUrl = origin ? `${origin}/pruai/pay/${policy.id}` : ''
+
     await sendRealWhatsAppIfEnabled({
-      text: outreach.text,
+      text: payUrl
+        ? `${outreach.text}\n\n1-Tap MoMo Link: ${payUrl}`
+        : outreach.text,
       to: policy.phone,
       ref: policy.policyNumber,
       buttons: [
@@ -863,12 +883,15 @@ export function PruAIWorkspace() {
               onCancelMomo={() => setPendingMomoPayment(null)}
             />
 
-            <div className="flex items-center justify-between px-1 text-[11px] text-neutral-500">
-              <span>
-                {liveIntegrations.whatsappLive
-                  ? `Live sends routed to ${liveIntegrations.whatsappTestPhone}`
-                  : 'Test this message directly on your phone:'}
-              </span>
+            <div className="flex items-center justify-between gap-2 px-1 text-[11px] text-neutral-500">
+              <a
+                href={`/pruai/pay/${activePolicyId || policies[0]?.id || 'pol-selasi'}`}
+                target="_blank"
+                rel="noreferrer"
+                className="font-medium text-neutral-800 hover:text-[#ED1B2E] transition"
+              >
+                Simulate 1-Tap MoMo Link →
+              </a>
               <a
                 href={waMeHref}
                 target="_blank"

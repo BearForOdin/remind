@@ -42,6 +42,7 @@ export interface PruAIState {
   activities: PruAIActivity[]
   liveMessages?: LiveWhatsAppLog[]
   pendingPhoneActions?: Record<string, PendingPhoneAction[]>
+  processedWaIds?: string[]
   csvImported: boolean
   updatedAt: string
 }

@@ -230,7 +230,7 @@ export async function receiveGreenApiNotification(cfg: WhatsAppConfig) {
   const base = cleanBaseUrl(cfg.greenApiUrl, cfg.greenIdInstance)
   const url = `${base}/waInstance${encodeURIComponent(
     cfg.greenIdInstance
-  )}/receiveNotification/${encodeURIComponent(cfg.greenApiToken)}?receiveTimeout=5`
+  )}/receiveNotification/${encodeURIComponent(cfg.greenApiToken)}?receiveTimeout=2`
 
   try {
     const res = await fetch(url, { method: 'GET', cache: 'no-store' })
