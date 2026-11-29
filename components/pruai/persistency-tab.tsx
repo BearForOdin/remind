@@ -24,6 +24,7 @@ interface PersistencyTabProps {
   onUploadCsvFile: (file: File) => Promise<void>
   onAddPolicy: (policy: {
     holderName: string
+    phone?: string
     product: PolicyRecord['product']
     monthlyPremium: number
     overdueAmount: number
@@ -50,6 +51,7 @@ export function PersistencyTab({
   const [uploading, setUploading] = useState(false)
 
   const [holderName, setHolderName] = useState('')
+  const [phone, setPhone] = useState('')
   const [product, setProduct] =
     useState<PolicyRecord['product']>('Farewell Plan')
   const [monthlyPremium, setMonthlyPremium] = useState(200)
@@ -93,6 +95,7 @@ export function PersistencyTab({
     if (!holderName.trim()) return
     await onAddPolicy({
       holderName: holderName.trim(),
+      phone: phone.trim() || undefined,
       product,
       monthlyPremium,
       overdueAmount: monthlyPremium * 2,
@@ -101,6 +104,7 @@ export function PersistencyTab({
       city: 'Accra',
     })
     setHolderName('')
+    setPhone('')
     setShowAddForm(false)
   }
 
@@ -288,7 +292,14 @@ export function PersistencyTab({
               value={holderName}
               onChange={(e) => setHolderName(e.target.value)}
               placeholder="Full name"
-              className="col-span-2 rounded-lg border border-neutral-200 bg-white px-2.5 py-1.5 text-xs focus:outline-none sm:col-span-2"
+              className="rounded-lg border border-neutral-200 bg-white px-2.5 py-1.5 text-xs focus:outline-none"
+            />
+            <input
+              type="tel"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              placeholder="Phone (e.g. 0595407871)"
+              className="rounded-lg border border-neutral-200 bg-white px-2.5 py-1.5 text-xs font-mono focus:outline-none"
             />
             <select
               value={product}
@@ -365,6 +376,7 @@ export function PersistencyTab({
                     {policy.product} • GHS {policy.overdueAmount} •{' '}
                     {policy.daysPastDue}d late •{' '}
                     {LANGUAGE_LABELS[policy.preferredLanguage]}
+                    {policy.phone ? ` • ${policy.phone}` : ''}
                   </p>
                 </div>
 

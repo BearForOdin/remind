@@ -91,6 +91,19 @@ export const LANGUAGE_LABELS: Record<LanguageCode, string> = {
 
 export const INITIAL_POLICIES: PolicyRecord[] = [
   {
+    id: 'pol-selasi',
+    policyNumber: 'PRU-89540',
+    holderName: 'Selasi',
+    phone: '0595407871',
+    city: 'Accra',
+    product: 'Farewell Plan',
+    monthlyPremium: 200,
+    overdueAmount: 400,
+    daysPastDue: 24,
+    preferredLanguage: 'en',
+    status: 'overdue',
+  },
+  {
     id: 'pol-1',
     policyNumber: 'PRU-88412',
     holderName: 'Akosua Mensah',

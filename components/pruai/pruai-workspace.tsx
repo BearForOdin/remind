@@ -213,6 +213,7 @@ export function PruAIWorkspace() {
 
   const handleAddPolicy = async (policy: {
     holderName: string
+    phone?: string
     product: PolicyRecord['product']
     monthlyPremium: number
     overdueAmount: number
