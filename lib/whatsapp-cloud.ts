@@ -29,13 +29,25 @@ export function normalizeGhanaPhone(raw: string): string {
   return digits
 }
 
-function cleanBaseUrl(url: string): string {
+function cleanBaseUrl(url: string, idInstance?: string): string {
+  const prefix =
+    idInstance && /^\d{4,}/.test(idInstance.trim())
+      ? idInstance.trim().slice(0, 4)
+      : ''
   const trimmed = url.trim().replace(/\/+$/, '')
-  if (!trimmed) return 'https://7103.api.greenapi.com'
-  if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
-    return trimmed
+  if (!trimmed) {
+    return prefix
+      ? `https://${prefix}.api.greenapi.com`
+      : 'https://7103.api.greenapi.com'
   }
-  return `https://${trimmed}`
+  const normalized =
+    trimmed.startsWith('http://') || trimmed.startsWith('https://')
+      ? trimmed
+      : `https://${trimmed}`
+  if (prefix && /^https:\/\/\d{4}\.api\.green-?api\.com$/i.test(normalized)) {
+    return `https://${prefix}.api.greenapi.com`
+  }
+  return normalized
 }
 
 export async function readWhatsAppConfig(): Promise<WhatsAppConfig> {
@@ -77,6 +89,10 @@ export async function saveWhatsAppConfig(
   patch: Partial<WhatsAppConfig>
 ): Promise<WhatsAppConfig> {
   const current = await readWhatsAppConfig()
+  const resolvedId =
+    patch.greenIdInstance !== undefined
+      ? patch.greenIdInstance.trim()
+      : current.greenIdInstance
   const next: WhatsAppConfig = {
     provider:
       patch.provider === 'meta' || patch.provider === 'greenapi'
@@ -84,12 +100,9 @@ export async function saveWhatsAppConfig(
         : current.provider,
     greenApiUrl:
       patch.greenApiUrl !== undefined && patch.greenApiUrl.trim() !== ''
-        ? cleanBaseUrl(patch.greenApiUrl)
-        : current.greenApiUrl,
-    greenIdInstance:
-      patch.greenIdInstance !== undefined
-        ? patch.greenIdInstance.trim()
-        : current.greenIdInstance,
+        ? cleanBaseUrl(patch.greenApiUrl, resolvedId)
+        : cleanBaseUrl(current.greenApiUrl, resolvedId),
+    greenIdInstance: resolvedId,
     greenApiToken:
       patch.greenApiToken !== undefined && patch.greenApiToken.trim() !== ''
         ? patch.greenApiToken.trim()
@@ -151,7 +164,7 @@ async function sendViaGreenApi(params: {
     bodyText = `${bodyText}\n\nReply:\n${lines.join('\n')}`
   }
 
-  const base = cleanBaseUrl(cfg.greenApiUrl)
+  const base = cleanBaseUrl(cfg.greenApiUrl, cfg.greenIdInstance)
   const url = `${base}/waInstance${encodeURIComponent(
     cfg.greenIdInstance
   )}/sendMessage/${encodeURIComponent(cfg.greenApiToken)}`
@@ -194,7 +207,7 @@ async function sendViaGreenApi(params: {
 
 export async function receiveGreenApiNotification(cfg: WhatsAppConfig) {
   if (!cfg.greenIdInstance || !cfg.greenApiToken) return null
-  const base = cleanBaseUrl(cfg.greenApiUrl)
+  const base = cleanBaseUrl(cfg.greenApiUrl, cfg.greenIdInstance)
   const url = `${base}/waInstance${encodeURIComponent(
     cfg.greenIdInstance
   )}/receiveNotification/${encodeURIComponent(cfg.greenApiToken)}?receiveTimeout=5`
@@ -226,7 +239,7 @@ export async function deleteGreenApiNotification(
   cfg: WhatsAppConfig,
   receiptId: number
 ) {
-  const base = cleanBaseUrl(cfg.greenApiUrl)
+  const base = cleanBaseUrl(cfg.greenApiUrl, cfg.greenIdInstance)
   const url = `${base}/waInstance${encodeURIComponent(
     cfg.greenIdInstance
   )}/deleteNotification/${encodeURIComponent(cfg.greenApiToken)}/${receiptId}`
