@@ -131,6 +131,26 @@ export async function saveWhatsAppConfig(
 
   await fs.mkdir(DATA_DIR, { recursive: true })
   await fs.writeFile(WA_CONFIG_FILE, JSON.stringify(next, null, 2), 'utf-8')
+
+  if (next.provider === 'greenapi' && isWhatsAppConfigured(next)) {
+    const base = cleanBaseUrl(next.greenApiUrl, next.greenIdInstance)
+    try {
+      await fetch(
+        `${base}/waInstance${encodeURIComponent(
+          next.greenIdInstance
+        )}/setSettings/${encodeURIComponent(next.greenApiToken)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            incomingWebhook: 'yes',
+            markIncomingMessagesReaded: 'yes',
+          }),
+        }
+      )
+    } catch {}
+  }
+
   return next
 }
 
