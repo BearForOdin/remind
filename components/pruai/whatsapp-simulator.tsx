@@ -20,6 +20,12 @@ interface WhatsAppSimulatorProps {
   } | null
   onConfirmMomo: () => void
   onCancelMomo: () => void
+  whatsappLive?: boolean
+  chatMode?: 'simulator' | 'live'
+  onChatModeChange?: (mode: 'simulator' | 'live') => void
+  livePhoneSuffix?: string
+  momoPayHref?: string
+  waMeHref?: string
 }
 
 export function WhatsAppSimulator({
@@ -33,6 +39,12 @@ export function WhatsAppSimulator({
   pendingMomoPayment,
   onConfirmMomo,
   onCancelMomo,
+  whatsappLive = false,
+  chatMode = 'simulator',
+  onChatModeChange,
+  livePhoneSuffix,
+  momoPayHref,
+  waMeHref,
 }: WhatsAppSimulatorProps) {
   const [inputText, setInputText] = useState('')
   const [playingId, setPlayingId] = useState<string | null>(null)
@@ -83,20 +95,49 @@ export function WhatsAppSimulator({
   }
 
   return (
-    <div className="flex flex-col rounded-2xl border border-neutral-200 bg-white overflow-hidden">
-      <div className="flex items-center justify-between border-b border-neutral-200 px-4 py-2.5">
-        <span className="text-xs font-medium text-neutral-500">
-          WhatsApp Preview
-        </span>
-        <div className="flex items-center gap-1 text-xs">
+    <div className="flex flex-col rounded-2xl border border-neutral-200/90 bg-white shadow-2xs overflow-hidden">
+      <div className="flex items-center justify-between gap-2 border-b border-neutral-200/80 px-3.5 py-2.5">
+        {whatsappLive && onChatModeChange ? (
+          <div className="flex items-center gap-0.5 rounded-lg bg-neutral-100 p-0.5 text-[11px]">
+            <button
+              type="button"
+              onClick={() => onChatModeChange('simulator')}
+              className={`rounded-md px-2.5 py-1 font-medium transition cursor-pointer ${
+                chatMode === 'simulator'
+                  ? 'bg-white text-neutral-950 shadow-2xs'
+                  : 'text-neutral-500 hover:text-neutral-900'
+              }`}
+            >
+              Simulator
+            </button>
+            <button
+              type="button"
+              onClick={() => onChatModeChange('live')}
+              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 font-medium transition cursor-pointer ${
+                chatMode === 'live'
+                  ? 'bg-[#075E54] text-white'
+                  : 'text-neutral-500 hover:text-neutral-900'
+              }`}
+            >
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+              Live{livePhoneSuffix ? ` (${livePhoneSuffix})` : ''}
+            </button>
+          </div>
+        ) : (
+          <span className="text-xs font-medium text-neutral-600">
+            WhatsApp Preview
+          </span>
+        )}
+
+        <div className="flex items-center gap-0.5 rounded-lg bg-neutral-100/80 p-0.5 text-xs">
           {(['en', 'tw', 'pidgin'] as LanguageCode[]).map((code) => (
             <button
               key={code}
               type="button"
               onClick={() => onLanguageChange(code)}
-              className={`rounded-md px-2 py-1 text-[11px] font-medium transition cursor-pointer ${
+              className={`rounded-md px-2 py-0.5 text-[11px] font-medium transition cursor-pointer ${
                 language === code
-                  ? 'bg-neutral-900 text-white'
+                  ? 'bg-white text-neutral-950 shadow-2xs'
                   : 'text-neutral-500 hover:text-neutral-900'
               }`}
             >
@@ -106,7 +147,7 @@ export function WhatsAppSimulator({
         </div>
       </div>
 
-      <div className="relative flex flex-col bg-[#F3F1EC] h-[540px]">
+      <div className="relative flex flex-col bg-[#F3F1EC] h-[516px]">
         <div className="flex items-center justify-between bg-[#075E54] px-4 py-3 text-white">
           <div className="flex items-center gap-2.5">
             <div className="h-9 w-9 overflow-hidden rounded-full bg-white p-0.5 shrink-0">
@@ -322,6 +363,33 @@ export function WhatsAppSimulator({
           </button>
         </form>
       </div>
+
+      {(momoPayHref || waMeHref) && (
+        <div className="flex items-center justify-between gap-2 border-t border-neutral-100 bg-neutral-50/70 px-4 py-2 text-[11px]">
+          {momoPayHref ? (
+            <a
+              href={momoPayHref}
+              target="_blank"
+              rel="noreferrer"
+              className="font-medium text-neutral-700 hover:text-[#ED1B2E] transition"
+            >
+              Simulate 1-Tap MoMo Link →
+            </a>
+          ) : (
+            <span />
+          )}
+          {waMeHref && (
+            <a
+              href={waMeHref}
+              target="_blank"
+              rel="noreferrer"
+              className="font-medium text-[#075E54] hover:underline"
+            >
+              Open in WhatsApp →
+            </a>
+          )}
+        </div>
+      )}
     </div>
   )
 }

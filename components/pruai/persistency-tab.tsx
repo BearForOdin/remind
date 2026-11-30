@@ -129,7 +129,7 @@ export function PersistencyTab({
 
   return (
     <div className="space-y-4">
-      <div className="rounded-2xl border border-neutral-200 bg-white p-4">
+      <div className="rounded-2xl border border-neutral-200/90 bg-white p-4 shadow-2xs">
         <div className="mb-3 flex items-center justify-between gap-2">
           <h3 className="text-sm font-semibold text-neutral-900">
             6-Week Recovery Rate
@@ -199,29 +199,14 @@ export function PersistencyTab({
         </div>
       </div>
 
-      <div className="rounded-2xl border border-neutral-200 bg-white overflow-hidden">
+      <div className="rounded-2xl border border-neutral-200/90 bg-white shadow-2xs overflow-hidden">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-100 px-4 py-3">
-          <div className="flex items-center gap-2">
-            <h3 className="text-sm font-semibold text-neutral-900">
-              Policies ({filteredPolicies.length})
-            </h3>
-            <div className="flex items-center gap-1 rounded-lg bg-neutral-100 p-0.5 text-[11px]">
-              {(['all', 'overdue', 'saved'] as const).map((f) => (
-                <button
-                  key={f}
-                  type="button"
-                  onClick={() => setFilter(f)}
-                  className={`rounded-md px-2 py-0.5 font-medium capitalize transition cursor-pointer ${
-                    filter === f
-                      ? 'bg-white text-neutral-900 shadow-2xs'
-                      : 'text-neutral-500 hover:text-neutral-900'
-                  }`}
-                >
-                  {f}
-                </button>
-              ))}
-            </div>
-          </div>
+          <h3 className="text-sm font-semibold text-neutral-950">
+            Policies{' '}
+            <span className="font-normal text-neutral-400">
+              ({filteredPolicies.length})
+            </span>
+          </h3>
 
           <div className="flex flex-wrap items-center gap-1.5">
             <button
@@ -239,7 +224,7 @@ export function PersistencyTab({
 
             <label className="inline-flex items-center gap-1 rounded-lg border border-neutral-200 px-2.5 py-1 text-xs font-medium text-neutral-700 hover:bg-neutral-50 cursor-pointer">
               <Upload className="h-3.5 w-3.5" />
-              {uploading ? 'Importing...' : 'Upload CSV'}
+              {uploading ? 'Importing...' : 'CSV'}
               <input
                 type="file"
                 accept=".csv,text/csv"
@@ -252,15 +237,15 @@ export function PersistencyTab({
               <button
                 type="button"
                 onClick={onImportSampleCsv}
-                className="rounded-lg border border-neutral-200 px-2.5 py-1 text-xs font-medium text-neutral-600 hover:bg-neutral-50 cursor-pointer"
+                className="rounded-lg px-2 py-1 text-xs font-medium text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 transition cursor-pointer"
               >
-                Load Sample
+                Sample
               </button>
             )}
 
             <a
               href="/api/pruai/export?type=sample-csv"
-              className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs text-neutral-400 hover:text-neutral-700"
+              className="inline-flex items-center rounded-lg p-1 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700 transition"
               title="Download Sample CSV Template"
             >
               <Download className="h-3.5 w-3.5" />
@@ -268,8 +253,8 @@ export function PersistencyTab({
           </div>
         </div>
 
-        <div className="border-b border-neutral-100 px-4 py-2">
-          <div className="relative">
+        <div className="flex flex-wrap items-center gap-2 border-b border-neutral-100 px-4 py-2.5">
+          <div className="relative flex-1 min-w-[180px]">
             <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-neutral-400" />
             <input
               type="text"
@@ -278,6 +263,22 @@ export function PersistencyTab({
               placeholder="Search name, policy number, or product..."
               className="w-full rounded-lg bg-neutral-50 py-1.5 pl-8 pr-3 text-xs text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:ring-1 focus:ring-neutral-200"
             />
+          </div>
+          <div className="flex items-center gap-0.5 rounded-lg bg-neutral-100 p-0.5 text-[11px]">
+            {(['all', 'overdue', 'saved'] as const).map((f) => (
+              <button
+                key={f}
+                type="button"
+                onClick={() => setFilter(f)}
+                className={`rounded-md px-2.5 py-1 font-medium capitalize transition cursor-pointer ${
+                  filter === f
+                    ? 'bg-white text-neutral-950 shadow-2xs'
+                    : 'text-neutral-500 hover:text-neutral-900'
+                }`}
+              >
+                {f}
+              </button>
+            ))}
           </div>
         </div>
 
@@ -349,7 +350,7 @@ export function PersistencyTab({
           </form>
         )}
 
-        <div className="divide-y divide-neutral-100 max-h-[340px] overflow-y-auto">
+        <div className="divide-y divide-neutral-100 max-h-[380px] overflow-y-auto">
           {filteredPolicies.map((policy) => {
             const isActive = activePolicyId === policy.id
             const done =

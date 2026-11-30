@@ -59,7 +59,9 @@ export function PruAIWorkspace() {
   const [chatMode, setChatMode] = useState<'simulator' | 'live'>('simulator')
   const [waNotice, setWaNotice] = useState<string | null>(null)
 
-  const [language, setLanguage] = useState<LanguageCode>('tw')
+  const [language, setLanguage] = useState<LanguageCode>(
+    INITIAL_POLICIES[0].preferredLanguage
+  )
   const [activePolicyId, setActivePolicyId] = useState<string | null>(
     INITIAL_POLICIES[0].id
   )
@@ -70,7 +72,10 @@ export function PruAIWorkspace() {
     INITIAL_POLICIES[0].policyNumber
   )
   const [messages, setMessages] = useState<ChatMessage[]>(() => [
-    buildPersistencyOutreach(INITIAL_POLICIES[0], 'tw'),
+    buildPersistencyOutreach(
+      INITIAL_POLICIES[0],
+      INITIAL_POLICIES[0].preferredLanguage
+    ),
   ])
   const [pendingMomoPayment, setPendingMomoPayment] = useState<{
     policyId: string
@@ -682,13 +687,13 @@ export function PruAIWorkspace() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
             <button
               type="button"
               onClick={() => setShowWaModal(true)}
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition cursor-pointer ${
                 liveIntegrations.whatsappLive
-                  ? 'border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
+                  ? 'border-emerald-200 bg-emerald-50/80 text-emerald-800 hover:bg-emerald-100/80'
                   : 'border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-50'
               }`}
             >
@@ -700,51 +705,58 @@ export function PruAIWorkspace() {
                 }`}
               />
               <MessageCircle className="h-3.5 w-3.5" />
-              {liveIntegrations.whatsappLive ? 'WhatsApp Live' : 'Connect WhatsApp'}
+              <span>
+                {liveIntegrations.whatsappLive ? 'WhatsApp' : 'Connect WA'}
+              </span>
             </button>
 
             <button
               type="button"
               onClick={() => setShowMomoModal(true)}
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition cursor-pointer ${
                 liveIntegrations.momoLive
-                  ? 'border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100'
+                  ? 'border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100/80'
                   : 'border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-50'
               }`}
             >
               <span
                 className={`h-2 w-2 rounded-full ${
-                  liveIntegrations.momoLive ? 'bg-[#FFCB05]' : 'bg-neutral-300'
+                  liveIntegrations.momoLive ? 'bg-amber-400' : 'bg-neutral-300'
                 }`}
               />
-              {liveIntegrations.momoLive
-                ? liveIntegrations.momoEnv === 'mtnghana'
-                  ? 'MoMo Live'
-                  : 'MoMo Sandbox'
-                : 'Connect MoMo'}
+              <span>
+                {liveIntegrations.momoLive
+                  ? liveIntegrations.momoEnv === 'mtnghana'
+                    ? 'MoMo Live'
+                    : 'MoMo'
+                  : 'Connect MoMo'}
+              </span>
             </button>
+
+            <span className="mx-1 hidden h-4 w-px bg-neutral-200 sm:inline-block" />
 
             <a
               href="/api/pruai/export?type=report"
-              className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 px-3 py-1.5 text-xs font-medium text-neutral-700 hover:bg-neutral-50"
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-neutral-600 hover:bg-neutral-100 hover:text-neutral-950 transition"
             >
               <Download className="h-3.5 w-3.5" />
-              Export CSV
+              Export
             </a>
             <button
               type="button"
               onClick={() => setShowPilotModal(true)}
-              className="hidden sm:inline-flex rounded-lg border border-neutral-200 px-3 py-1.5 text-xs font-medium text-neutral-700 hover:bg-neutral-50 cursor-pointer"
+              className="hidden sm:inline-flex rounded-lg px-2.5 py-1.5 text-xs font-medium text-neutral-600 hover:bg-neutral-100 hover:text-neutral-950 transition cursor-pointer"
             >
               Pilot Plan
             </button>
             <button
               type="button"
               onClick={handleReset}
-              className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs text-neutral-500 hover:text-neutral-900 cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs text-neutral-500 hover:bg-neutral-100 hover:text-neutral-950 transition cursor-pointer"
+              title="Reset demo state"
             >
               <RefreshCcw className="h-3.5 w-3.5" />
-              Reset
+              <span>Reset</span>
             </button>
           </div>
         </div>
@@ -764,28 +776,36 @@ export function PruAIWorkspace() {
           </div>
         )}
 
-        <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div className="rounded-xl border border-neutral-200 bg-white p-4">
-            <p className="text-xs text-neutral-500">Recovered APE</p>
-            <p className="mt-1 font-mono text-xl font-semibold text-neutral-950">
+        <section className="grid grid-cols-2 divide-y divide-neutral-200/80 sm:grid-cols-4 sm:divide-y-0 sm:divide-x rounded-2xl border border-neutral-200/90 bg-white shadow-2xs overflow-hidden">
+          <div className="px-5 py-4">
+            <p className="text-[11px] font-medium uppercase tracking-wider text-neutral-400">
+              Recovered APE
+            </p>
+            <p className="mt-1 text-2xl font-semibold tracking-tight tabular-nums text-neutral-950">
               GHS {kpis.recoveredAPE.toLocaleString()}
             </p>
           </div>
-          <div className="rounded-xl border border-neutral-200 bg-white p-4">
-            <p className="text-xs text-neutral-500">Persistency Lift</p>
-            <p className="mt-1 font-mono text-xl font-semibold text-neutral-950">
+          <div className="px-5 py-4">
+            <p className="text-[11px] font-medium uppercase tracking-wider text-neutral-400">
+              Persistency Lift
+            </p>
+            <p className="mt-1 text-2xl font-semibold tracking-tight tabular-nums text-emerald-700">
               +{kpis.persistencyLift}%
             </p>
           </div>
-          <div className="rounded-xl border border-neutral-200 bg-white p-4">
-            <p className="text-xs text-neutral-500">Verified Sales</p>
-            <p className="mt-1 font-mono text-xl font-semibold text-neutral-950">
+          <div className="px-5 py-4">
+            <p className="text-[11px] font-medium uppercase tracking-wider text-neutral-400">
+              Verified Sales
+            </p>
+            <p className="mt-1 text-2xl font-semibold tracking-tight tabular-nums text-neutral-950">
               {kpis.verifiedPct}%
             </p>
           </div>
-          <div className="rounded-xl border border-neutral-200 bg-white p-4">
-            <p className="text-xs text-neutral-500">Leakage Blocked</p>
-            <p className="mt-1 font-mono text-xl font-semibold text-neutral-950">
+          <div className="px-5 py-4">
+            <p className="text-[11px] font-medium uppercase tracking-wider text-neutral-400">
+              Leakage Blocked
+            </p>
+            <p className="mt-1 text-2xl font-semibold tracking-tight tabular-nums text-neutral-950">
               GHS {kpis.blockedGHS.toLocaleString()}
             </p>
           </div>
@@ -855,37 +875,7 @@ export function PruAIWorkspace() {
             </p>
           </div>
 
-          <div className="lg:col-span-5 lg:sticky lg:top-20 space-y-2.5">
-            {liveIntegrations.whatsappLive && (
-              <div className="flex items-center justify-between rounded-xl border border-neutral-200 bg-white px-3 py-1.5 text-xs">
-                <span className="text-neutral-500">WhatsApp Panel</span>
-                <div className="flex items-center gap-1 rounded-lg bg-neutral-100 p-0.5 text-[11px]">
-                  <button
-                    type="button"
-                    onClick={() => setChatMode('simulator')}
-                    className={`rounded-md px-2.5 py-1 font-medium transition cursor-pointer ${
-                      chatMode === 'simulator'
-                        ? 'bg-white text-neutral-900 shadow-2xs'
-                        : 'text-neutral-500 hover:text-neutral-900'
-                    }`}
-                  >
-                    Demo Simulator
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setChatMode('live')}
-                    className={`rounded-md px-2.5 py-1 font-medium transition cursor-pointer ${
-                      chatMode === 'live'
-                        ? 'bg-[#075E54] text-white'
-                        : 'text-neutral-500 hover:text-neutral-900'
-                    }`}
-                  >
-                    Live Phone ({liveIntegrations.whatsappTestPhone.slice(-4)})
-                  </button>
-                </div>
-              </div>
-            )}
-
+          <div className="lg:col-span-5 lg:sticky lg:top-20 lg:pt-[52px]">
             <WhatsAppSimulator
               activeContactName={
                 chatMode === 'live'
@@ -914,26 +904,13 @@ export function PruAIWorkspace() {
               pendingMomoPayment={pendingMomoPayment}
               onConfirmMomo={handleConfirmMomo}
               onCancelMomo={() => setPendingMomoPayment(null)}
+              whatsappLive={liveIntegrations.whatsappLive}
+              chatMode={chatMode}
+              onChatModeChange={setChatMode}
+              livePhoneSuffix={liveIntegrations.whatsappTestPhone.slice(-4)}
+              momoPayHref={`/pruai/pay/${activePolicyId || policies[0]?.id || 'pol-selasi'}`}
+              waMeHref={waMeHref}
             />
-
-            <div className="flex items-center justify-between gap-2 px-1 text-[11px] text-neutral-500">
-              <a
-                href={`/pruai/pay/${activePolicyId || policies[0]?.id || 'pol-selasi'}`}
-                target="_blank"
-                rel="noreferrer"
-                className="font-medium text-neutral-800 hover:text-[#ED1B2E] transition"
-              >
-                Simulate 1-Tap MoMo Link →
-              </a>
-              <a
-                href={waMeHref}
-                target="_blank"
-                rel="noreferrer"
-                className="font-medium text-[#075E54] hover:underline"
-              >
-                Open in WhatsApp →
-              </a>
-            </div>
           </div>
         </div>
       </main>
