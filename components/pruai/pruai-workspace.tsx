@@ -263,6 +263,41 @@ export function PruAIWorkspace() {
     }
   }
 
+  const handleResetPolicy = async (policy: PolicyRecord) => {
+    const res = await fetch(`/api/pruai/policies/${policy.id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        status: 'overdue',
+        note: `Reset ${policy.policyNumber} to Overdue`,
+      }),
+    })
+    if (res.ok) {
+      const data = await res.json()
+      applyServerState(data.state)
+    }
+  }
+
+  const handleRefreshNudges = async () => {
+    const res = await fetch('/api/pruai/policies', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mode: 'refresh_nudges' }),
+    })
+    if (res.ok) {
+      const data = await res.json()
+      applyServerState(data.state)
+      const first = data.state?.policies?.[0]
+      if (first) {
+        setActivePolicyId(first.id)
+        setActiveContactName(first.holderName)
+        setActiveContactSubtitle(first.policyNumber)
+        setLanguage(first.preferredLanguage)
+        setMessages([buildPersistencyOutreach(first, first.preferredLanguage)])
+      }
+    }
+  }
+
   const handleTriggerOutreach = async (policy: PolicyRecord) => {
     setActivePolicyId(policy.id)
     setLanguage(policy.preferredLanguage)
@@ -844,6 +879,8 @@ export function PruAIWorkspace() {
                 onUploadCsvFile={handleUploadCsvFile}
                 onAddPolicy={handleAddPolicy}
                 onTriggerOutreach={handleTriggerOutreach}
+                onResetPolicy={handleResetPolicy}
+                onRefreshNudges={handleRefreshNudges}
                 activePolicyId={activePolicyId}
               />
             )}

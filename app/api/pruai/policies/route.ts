@@ -48,6 +48,24 @@ export async function POST(req: NextRequest) {
 
   const body = await req.json()
 
+  if (body.mode === 'refresh_nudges') {
+    state = {
+      ...state,
+      policies: state.policies.map((p) => ({
+        ...p,
+        status: 'overdue',
+      })),
+    }
+    state = appendActivity(
+      state,
+      'Persistency',
+      'Reset all policies to Overdue for fresh nudging',
+      'NUDGE-RESET'
+    )
+    const saved = await writePruAIState(state)
+    return NextResponse.json({ state: saved, kpis: computeKpis(saved) })
+  }
+
   if (body.mode === 'sample_csv') {
     if (!state.csvImported) {
       const existingIds = new Set(state.policies.map((p) => p.id))

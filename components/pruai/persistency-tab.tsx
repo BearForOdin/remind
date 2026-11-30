@@ -9,7 +9,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
-import { Download, Plus, Search, Upload, X } from 'lucide-react'
+import { Download, Plus, RotateCcw, Search, Upload, X } from 'lucide-react'
 import {
   LANGUAGE_LABELS,
   LanguageCode,
@@ -33,6 +33,8 @@ interface PersistencyTabProps {
     city: string
   }) => Promise<void>
   onTriggerOutreach: (policy: PolicyRecord) => void
+  onResetPolicy: (policy: PolicyRecord) => Promise<void>
+  onRefreshNudges: () => Promise<void>
   activePolicyId: string | null
 }
 
@@ -43,6 +45,8 @@ export function PersistencyTab({
   onUploadCsvFile,
   onAddPolicy,
   onTriggerOutreach,
+  onResetPolicy,
+  onRefreshNudges,
   activePolicyId,
 }: PersistencyTabProps) {
   const [search, setSearch] = useState('')
@@ -243,6 +247,16 @@ export function PersistencyTab({
               </button>
             )}
 
+            <button
+              type="button"
+              onClick={onRefreshNudges}
+              className="inline-flex items-center gap-1 rounded-lg border border-neutral-200 px-2.5 py-1 text-xs font-medium text-neutral-700 hover:bg-neutral-50 cursor-pointer"
+              title="Reset all policies back to Overdue so you can nudge again"
+            >
+              <RotateCcw className="h-3 w-3" />
+              Refresh
+            </button>
+
             <a
               href="/api/pruai/export?type=sample-csv"
               className="inline-flex items-center rounded-lg p-1 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700 transition"
@@ -381,9 +395,19 @@ export function PersistencyTab({
                   </p>
                 </div>
 
-                <div className="flex items-center gap-3 shrink-0">
+                <div className="flex items-center gap-2 shrink-0">
                   {statusBadge(policy.status)}
-                  {!done && (
+                  {done || policy.status === 'opted_out' ? (
+                    <button
+                      type="button"
+                      onClick={() => onResetPolicy(policy)}
+                      className="inline-flex items-center gap-1 rounded-lg border border-neutral-200 px-2 py-1 text-[11px] font-medium text-neutral-600 hover:bg-neutral-100 hover:text-neutral-950 transition cursor-pointer"
+                      title="Reset this policy to Overdue"
+                    >
+                      <RotateCcw className="h-3 w-3" />
+                      Reset
+                    </button>
+                  ) : (
                     <button
                       type="button"
                       onClick={() => onTriggerOutreach(policy)}
