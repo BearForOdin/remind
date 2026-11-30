@@ -10,6 +10,7 @@ import { SlxInteractiveCanvas } from '@/components/slx-interactive-canvas'
 import { ArrowRight, CheckCircle2, Loader2, MailCheck } from 'lucide-react'
 
 const BASE_SERVICE_OPTIONS = [
+  'MenuView 3D (Interactive 3D Restaurant Menu & POS)',
   'AI Automated Solutions (Free Demo)',
   'AI Automated Solutions',
   '600 Cedis Business Website Promo',

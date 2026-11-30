@@ -7,6 +7,8 @@ export interface ProjectItem {
   status?: 'Live Product' | 'Active Build' | 'Enterprise Solution'
   featured?: boolean
   externalUrl?: string
+  externalLabel?: string
+  youtubeEmbedId?: string
   ctaUrl?: string
   ctaLabel?: string
   description: string
@@ -108,6 +110,43 @@ export const PROJECTS: ProjectItem[] = [
     ],
   },
   {
+    id: 'menuview-3d',
+    numericId: 3,
+    title: 'MenuView 3D',
+    subtitle: 'Interactive 3D Restaurant Menu & POS',
+    category: '3D Menu & POS',
+    status: 'Live Product',
+    featured: true,
+    externalUrl: 'https://youtu.be/zD1QU7p-fec',
+    externalLabel: 'Demo Video',
+    youtubeEmbedId: 'zD1QU7p-fec',
+    description:
+      'Interactive 360° 3D QR restaurant menu and live POS—letting guests explore every dish in 3D, order from their seat, and pay instantly.',
+    longDescription:
+      'MenuView 3D transforms traditional paper and flat PDF menus into an interactive 360° 3D QR showcase connected directly to a live Restaurant POS. Guests scan a table, VIP lounge, or room QR code with zero app downloads, inspect true-to-life 3D dishes from every angle, check out via Mobile Money, card, or cash at table, and track their order live while kitchen and floor staff manage prep stages in real time.',
+    iconName: 'video',
+    accent: 'from-zinc-900 to-zinc-700',
+    metrics: [
+      { label: 'Guest Access', value: 'Zero App Downloads' },
+      { label: 'Preview', value: '360° Interactive 3D' },
+      { label: 'Operations', value: 'Live Kitchen & POS' },
+    ],
+    features: [
+      '360° Interactive 3D Dish Previews (Spin, Zoom & Inspect Real Portions)',
+      'Unique Print-Ready QR Codes Tagged per Table, Patio, VIP Lounge, or Room',
+      'Zero App Downloads — Instant Camera Scan on Any Smartphone',
+      'Seat-Side Checkout with Mobile Money (MoMo), Card, Apple/Google Pay & Cash',
+      'Live Kitchen & Restaurant POS Sync (New → Accepted → Preparing → Ready)',
+      'Photorealistic 3D Studio Dish Capture & Instant Price/Specials Control',
+    ],
+    benefits: [
+      'Lifts average order value by letting guests inspect signature dishes in 3D',
+      'Speeds up table turnover during peak hours with direct seat-side ordering',
+      'Eliminates menu reprinting costs—update prices or hide sold-out items in seconds',
+      'Prevents order mix-ups with seat-tagged digital orders and live order tracking',
+    ],
+  },
+  {
     id: 'ai-automated-solutions',
     numericId: 2,
     title: 'AI Automated Solutions',
@@ -154,6 +193,9 @@ const LEGACY_ALIASES: Record<string, string> = {
   'worldcommunitychurch.com': 'world-community-church',
   '2': 'ai-automated-solutions',
   'ai-automation': 'ai-automated-solutions',
+  '3': 'menuview-3d',
+  'menuview': 'menuview-3d',
+  'menuview3d': 'menuview-3d',
 }
 
 export function getProjectById(idOrSlug: string): ProjectItem | undefined {

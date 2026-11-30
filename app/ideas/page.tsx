@@ -94,6 +94,7 @@ export default function IdeasPage() {
                   category={project.category}
                   description={project.description}
                   externalUrl={project.externalUrl}
+                  externalLabel={project.externalLabel}
                   icon={getIconComponent(project.iconName)}
                 />
               </SmartReveal>

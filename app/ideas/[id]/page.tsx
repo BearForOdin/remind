@@ -72,7 +72,9 @@ export default function IdeaDetailPage() {
                     size="sm"
                     className="rounded-full bg-foreground text-background hover:bg-foreground/90 font-medium gap-1.5"
                   >
-                    Visit {project.title}
+                    {project.externalLabel
+                      ? `Watch ${project.externalLabel}`
+                      : `Visit ${project.title}`}
                     <ArrowUpRight size={14} />
                   </Button>
                 </a>
@@ -102,6 +104,21 @@ export default function IdeaDetailPage() {
                 <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
                   {project.longDescription}
                 </p>
+
+                {project.youtubeEmbedId && (
+                  <div className="pt-2">
+                    <div className="relative w-full overflow-hidden rounded-xl border border-border aspect-video bg-black">
+                      <iframe
+                        src={`https://www.youtube.com/embed/${project.youtubeEmbedId}`}
+                        title={`${project.title} Demo Video`}
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                        allowFullScreen
+                        loading="lazy"
+                        className="absolute inset-0 h-full w-full"
+                      />
+                    </div>
+                  </div>
+                )}
               </div>
             )}
           </div>
@@ -152,7 +169,9 @@ export default function IdeaDetailPage() {
                     rel="noopener noreferrer"
                   >
                     <Button className="rounded-full bg-foreground text-background hover:bg-foreground/90 font-medium gap-1.5 px-6">
-                      Visit {project.title}
+                      {project.externalLabel
+                        ? `Watch ${project.externalLabel}`
+                        : `Visit ${project.title}`}
                       <ArrowUpRight size={16} />
                     </Button>
                   </a>

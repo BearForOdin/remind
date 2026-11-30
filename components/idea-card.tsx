@@ -11,6 +11,7 @@ interface IdeaCardProps {
   description: string
   category?: string
   externalUrl?: string
+  externalLabel?: string
   icon: React.ReactNode
 }
 
@@ -20,6 +21,7 @@ export function IdeaCard({
   category,
   description,
   externalUrl,
+  externalLabel,
   icon,
 }: IdeaCardProps) {
   const cardRef = useRef<HTMLDivElement>(null)
@@ -97,7 +99,9 @@ export function IdeaCard({
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1 rounded-full border border-border bg-secondary px-3 py-1 text-xs font-medium text-foreground hover:bg-foreground hover:text-background transition-all duration-300"
           >
-            <span>{externalUrl.replace(/^https?:\/\/(www\.)?/, '')}</span>
+            <span>
+              {externalLabel || externalUrl.replace(/^https?:\/\/(www\.)?/, '')}
+            </span>
             <ArrowUpRight size={12} />
           </a>
         )}
