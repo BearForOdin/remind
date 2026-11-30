@@ -1,7 +1,8 @@
 import { promises as fs } from 'fs'
 import path from 'path'
+import { isBaileysConnected, sendBaileysMessage } from '@/lib/baileys-service'
 
-export type WhatsAppProvider = 'greenapi' | 'meta'
+export type WhatsAppProvider = 'baileys' | 'greenapi' | 'meta'
 
 export interface WhatsAppConfig {
   provider: WhatsAppProvider
@@ -66,8 +67,14 @@ export async function readWhatsAppConfig(): Promise<WhatsAppConfig> {
   try {
     const raw = await fs.readFile(WA_CONFIG_FILE, 'utf-8')
     const saved = JSON.parse(raw) as Partial<WhatsAppConfig>
+    const validProvider: WhatsAppProvider =
+      saved.provider === 'meta'
+        ? 'meta'
+        : saved.provider === 'baileys'
+        ? 'baileys'
+        : 'greenapi'
     return {
-      provider: saved.provider === 'meta' ? 'meta' : 'greenapi',
+      provider: validProvider,
       greenApiUrl: saved.greenApiUrl || envDefaults.greenApiUrl,
       greenIdInstance: saved.greenIdInstance || envDefaults.greenIdInstance,
       greenApiToken: saved.greenApiToken || envDefaults.greenApiToken,
@@ -95,7 +102,9 @@ export async function saveWhatsAppConfig(
       : current.greenIdInstance
   const next: WhatsAppConfig = {
     provider:
-      patch.provider === 'meta' || patch.provider === 'greenapi'
+      patch.provider === 'meta' ||
+      patch.provider === 'greenapi' ||
+      patch.provider === 'baileys'
         ? patch.provider
         : current.provider,
     greenApiUrl:
@@ -155,6 +164,9 @@ export async function saveWhatsAppConfig(
 }
 
 export function isWhatsAppConfigured(cfg: WhatsAppConfig): boolean {
+  if (cfg.provider === 'baileys') {
+    return isBaileysConnected()
+  }
   if (cfg.provider === 'greenapi') {
     return Boolean(cfg.greenApiUrl && cfg.greenIdInstance && cfg.greenApiToken)
   }
@@ -369,6 +381,13 @@ export async function sendWhatsAppMessage(params: {
     }
   }
 
+  if (cfg.provider === 'baileys') {
+    return sendBaileysMessage({
+      to: params.to,
+      text: params.text,
+      buttons: params.buttons,
+    })
+  }
   if (cfg.provider === 'greenapi') {
     return sendViaGreenApi({ ...params, cfg })
   }
@@ -380,6 +399,12 @@ export async function sendWhatsAppHelloTemplate(params: {
   config?: WhatsAppConfig
 }): Promise<{ ok: boolean; messageId?: string; to?: string; error?: string }> {
   const cfg = params.config || (await readWhatsAppConfig())
+  if (cfg.provider === 'baileys') {
+    return sendBaileysMessage({
+      to: params.to,
+      text: 'Akwaaba! PruAI by Kirulabs is live on your WhatsApp (Self-Hosted Open Source).',
+    })
+  }
   if (cfg.provider === 'greenapi') {
     return sendViaGreenApi({
       to: params.to,

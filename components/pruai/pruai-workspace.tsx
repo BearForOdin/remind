@@ -40,7 +40,7 @@ export function PruAIWorkspace() {
     geminiLive: false,
     abenaVoiceLive: false,
     whatsappLive: false,
-    whatsappProvider: 'greenapi' as 'greenapi' | 'meta',
+    whatsappProvider: 'baileys' as 'baileys' | 'greenapi' | 'meta',
     whatsappTestPhone: '233547601618',
   })
   const [liveFeed, setLiveFeed] = useState<
@@ -89,12 +89,17 @@ export function PruAIWorkspace() {
       if (Array.isArray(data.liveMessages)) setLiveFeed(data.liveMessages)
       if (typeof data.csvImported === 'boolean') setCsvImported(data.csvImported)
       if (data.integrations) {
+        const prov =
+          data.integrations.whatsappProvider === 'meta'
+            ? 'meta'
+            : data.integrations.whatsappProvider === 'baileys'
+            ? 'baileys'
+            : 'greenapi'
         setLiveIntegrations({
           geminiLive: Boolean(data.integrations.geminiLive),
           abenaVoiceLive: Boolean(data.integrations.abenaVoiceLive),
           whatsappLive: Boolean(data.integrations.whatsappLive),
-          whatsappProvider:
-            data.integrations.whatsappProvider === 'meta' ? 'meta' : 'greenapi',
+          whatsappProvider: prov,
           whatsappTestPhone:
             data.integrations.whatsappTestPhone || '233547601618',
         })
