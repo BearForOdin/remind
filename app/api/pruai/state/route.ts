@@ -3,13 +3,15 @@ import {
   getBaileysStatus,
   startBaileysSession,
 } from '@/lib/baileys-service'
+import { isMomoConfigured, readMomoConfig } from '@/lib/mtn-momo'
 import { computeKpis, readPruAIState } from '@/lib/pruai-store'
 import { isWhatsAppConfigured, readWhatsAppConfig } from '@/lib/whatsapp-cloud'
 
 export async function GET(req: NextRequest) {
-  const [state, waCfg] = await Promise.all([
+  const [state, waCfg, momoCfg] = await Promise.all([
     readPruAIState(),
     readWhatsAppConfig(),
+    readMomoConfig(),
   ])
 
   if (waCfg.provider === 'baileys') {
@@ -32,6 +34,8 @@ export async function GET(req: NextRequest) {
       whatsappLive: isWhatsAppConfigured(waCfg),
       whatsappProvider: waCfg.provider,
       whatsappTestPhone: waCfg.testPhone,
+      momoLive: isMomoConfigured(momoCfg),
+      momoEnv: momoCfg.environment,
       persistence: 'local-json',
     },
   })

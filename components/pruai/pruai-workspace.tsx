@@ -22,6 +22,7 @@ import { AgentCopilotTab } from './agent-copilot-tab'
 import { ClaimsVerifierTab } from './claims-verifier-tab'
 import { WhatsAppSimulator } from './whatsapp-simulator'
 import { WhatsAppConnectModal } from './whatsapp-connect-modal'
+import { MomoConnectModal } from './momo-connect-modal'
 
 type ActiveTab = 'persistency' | 'agent' | 'claims'
 
@@ -42,6 +43,8 @@ export function PruAIWorkspace() {
     whatsappLive: false,
     whatsappProvider: 'baileys' as 'baileys' | 'greenapi' | 'meta',
     whatsappTestPhone: '233547601618',
+    momoLive: false,
+    momoEnv: 'sandbox' as 'sandbox' | 'mtnghana',
   })
   const [liveFeed, setLiveFeed] = useState<
     {
@@ -77,6 +80,7 @@ export function PruAIWorkspace() {
   } | null>(null)
   const [showPilotModal, setShowPilotModal] = useState(false)
   const [showWaModal, setShowWaModal] = useState(false)
+  const [showMomoModal, setShowMomoModal] = useState(false)
 
   const syncFromServer = async () => {
     try {
@@ -102,6 +106,9 @@ export function PruAIWorkspace() {
           whatsappProvider: prov,
           whatsappTestPhone:
             data.integrations.whatsappTestPhone || '233547601618',
+          momoLive: Boolean(data.integrations.momoLive),
+          momoEnv:
+            data.integrations.momoEnv === 'mtnghana' ? 'mtnghana' : 'sandbox',
         })
       }
     } catch {}
@@ -696,6 +703,27 @@ export function PruAIWorkspace() {
               {liveIntegrations.whatsappLive ? 'WhatsApp Live' : 'Connect WhatsApp'}
             </button>
 
+            <button
+              type="button"
+              onClick={() => setShowMomoModal(true)}
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition cursor-pointer ${
+                liveIntegrations.momoLive
+                  ? 'border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100'
+                  : 'border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-50'
+              }`}
+            >
+              <span
+                className={`h-2 w-2 rounded-full ${
+                  liveIntegrations.momoLive ? 'bg-[#FFCB05]' : 'bg-neutral-300'
+                }`}
+              />
+              {liveIntegrations.momoLive
+                ? liveIntegrations.momoEnv === 'mtnghana'
+                  ? 'MoMo Live'
+                  : 'MoMo Sandbox'
+                : 'Connect MoMo'}
+            </button>
+
             <a
               href="/api/pruai/export?type=report"
               className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 px-3 py-1.5 text-xs font-medium text-neutral-700 hover:bg-neutral-50"
@@ -919,6 +947,18 @@ export function PruAIWorkspace() {
             whatsappLive: configured,
             whatsappTestPhone: testPhone,
             whatsappProvider: provider,
+          }))
+        }
+      />
+
+      <MomoConnectModal
+        open={showMomoModal}
+        onClose={() => setShowMomoModal(false)}
+        onStatusChange={(configured, env) =>
+          setLiveIntegrations((prev) => ({
+            ...prev,
+            momoLive: configured,
+            momoEnv: env,
           }))
         }
       />

@@ -1,3 +1,4 @@
+import { triggerMomoRequestToPay } from '@/lib/mtn-momo'
 import { generateFreeTextReply } from '@/lib/pruai-data'
 import {
   appendActivity,
@@ -129,7 +130,18 @@ export async function handleInboundWhatsAppMessage(
     const pol =
       state.policies.find((p) => p.id === target) || state.policies[0]
     if (pol) {
-      const ref = `MOMO-${Math.floor(100000 + Math.random() * 900000)}`
+      const momoRes = await triggerMomoRequestToPay({
+        amount: pol.overdueAmount,
+        phone: pol.phone || phone,
+        externalId: pol.policyNumber,
+        payerMessage: `Prudential ${pol.product} (${pol.policyNumber})`,
+        payeeNote: `WhatsApp MoMo Push — ${pol.holderName}`,
+      })
+      const ref = momoRes.financialTransactionId
+        ? `MTN-${momoRes.financialTransactionId}`
+        : momoRes.liveApi
+        ? `MTN-${momoRes.referenceId.slice(0, 8).toUpperCase()}`
+        : momoRes.referenceId
       state = {
         ...state,
         policies: state.policies.map((p) =>
@@ -139,7 +151,9 @@ export async function handleInboundWhatsAppMessage(
       state = appendActivity(
         state,
         'Persistency',
-        `Live WhatsApp MoMo payment confirmed (${pol.policyNumber})`,
+        momoRes.liveApi
+          ? `MTN MoMo API Request-to-Pay confirmed (${pol.policyNumber})`
+          : `Live WhatsApp MoMo payment confirmed (${pol.policyNumber})`,
         ref
       )
       delete nextPending[phone]

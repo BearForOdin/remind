@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { triggerMomoRequestToPay } from '@/lib/mtn-momo'
 import {
   appendActivity,
   computeKpis,
@@ -40,7 +41,26 @@ export async function POST(
     return NextResponse.json({ error: 'Policy not found' }, { status: 404 })
   }
 
-  const ref = `MOMO-${Math.floor(100000 + Math.random() * 900000)}`
+  const momoRes = await triggerMomoRequestToPay({
+    amount: policy.overdueAmount,
+    phone: inputPhone || policy.phone || '233595407871',
+    externalId: policy.policyNumber,
+    payerMessage: `Prudential ${policy.product} (${policy.policyNumber})`,
+    payeeNote: `PruAI Renewal — ${policy.holderName}`,
+  })
+
+  if (!momoRes.ok) {
+    return NextResponse.json(
+      { ok: false, error: momoRes.error || 'MTN MoMo payment failed.' },
+      { status: 400 }
+    )
+  }
+
+  const ref = momoRes.financialTransactionId
+    ? `MTN-${momoRes.financialTransactionId}`
+    : momoRes.liveApi
+    ? `MTN-${momoRes.referenceId.slice(0, 8).toUpperCase()}`
+    : momoRes.referenceId
   const paidAt = new Date().toLocaleTimeString([], {
     hour: '2-digit',
     minute: '2-digit',
@@ -55,7 +75,9 @@ export async function POST(
   state = appendActivity(
     state,
     'Persistency',
-    `1-Tap ${network} link paid GHS ${policy.overdueAmount} (${policy.policyNumber})`,
+    momoRes.liveApi
+      ? `MTN MoMo API (${momoRes.status}) collected GHS ${policy.overdueAmount} (${policy.policyNumber})`
+      : `1-Tap ${network} link paid GHS ${policy.overdueAmount} (${policy.policyNumber})`,
     ref
   )
 
